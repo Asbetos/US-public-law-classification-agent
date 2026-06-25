@@ -1,0 +1,44 @@
+2026-06-08 22:20:32,462 INFO label_csv: Labelling 10 rows from input/chunks/probe.csv (concurrency=2, model=claude-opus-4-8)
+2026-06-08 22:20:32,467 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:32,467 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:35,871 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:36,320 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:39,500 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:40,034 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:42,779 INFO label_csv: row 1/10 done 10.3s Q1=No calls=3
+2026-06-08 22:20:42,780 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:43,229 INFO label_csv: row 2/10 done 10.8s Q1=No calls=3
+2026-06-08 22:20:43,229 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:46,332 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:47,126 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:49,944 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:50,460 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:54,301 INFO label_csv: row 3/10 done 11.5s Q1=No calls=3
+2026-06-08 22:20:54,301 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:54,840 INFO label_csv: row 4/10 done 11.6s Q1=No calls=3
+2026-06-08 22:20:54,841 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:57,504 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:20:58,754 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:01,970 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:02,645 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:05,848 INFO label_csv: row 6/10 done 11.0s Q1=No calls=3
+2026-06-08 22:21:05,848 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:05,964 INFO label_csv: row 5/10 done 11.7s Q1=No calls=3
+2026-06-08 22:21:05,964 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:09,318 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:09,749 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:13,538 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:13,989 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:17,998 INFO label_csv: row 7/10 done 12.2s Q1=No calls=3
+2026-06-08 22:21:17,998 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:18,349 INFO label_csv: row 8/10 done 12.4s Q1=No calls=3
+2026-06-08 22:21:18,349 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:21,160 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:21,822 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:24,946 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:27,015 INFO claude_agent_sdk._internal.transport.subprocess_cli: Using bundled Claude Code CLI: /home/G39248410/citizen_voice/venv/lib/python3.11/site-packages/claude_agent_sdk/_bundled/claude
+2026-06-08 22:21:28,028 INFO label_csv: row 9/10 done 10.0s Q1=No calls=3
+2026-06-08 22:21:31,477 INFO label_csv: row 10/10 done 13.1s Q1=No calls=3
+2026-06-08 22:21:31,565 INFO classifier.io_excel: Wrote labelled Excel: output/chunks/probe.xlsx (10 rows × 43 cols)
+2026-06-08 22:21:31,565 INFO label_csv: DONE output/chunks/probe.xlsx | rows=10 errors=0 elapsed=59.1s
+DONE output/chunks/probe.xlsx rows=10 errors=0

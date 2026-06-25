@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PARTICIPATION CLASSIFICATION // BRUTALIST REVIEW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4f1e8;     /* off-white paper */
+    --ink:#000000;       /* hard black */
+    --acid:#c7f000;      /* electric lime accent */
+    --acid-2:#ffe600;    /* secondary hot yellow (used sparingly) */
+    --panel:#ffffff;     /* white block */
+    --soft:#3a3a33;      /* muted ink for body */
+    --mute:#6b675c;      /* faint label ink */
+    --tp:#000000;        /* true positive: solid black bar */
+    --fp:#c7f000;        /* false positive: acid */
+    --fn:#ffffff;        /* missed: white (outlined) */
+    --gold:#000000;      /* gold rate: black */
+    --model:#c7f000;     /* model rate: acid */
+    --bd:3px solid #000; /* the brutalist border */
+    --shadow:6px 6px 0 #000;
+    --shadow-sm:4px 4px 0 #000;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(0deg,rgba(0,0,0,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(0,0,0,.035) 1px,transparent 1px);
+    background-size:24px 24px;
+    color:var(--ink);
+    font-family:'Space Mono',ui-monospace,monospace;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1200px; margin:0 auto; padding:32px 24px 96px;}
+
+  /* ---- type ---- */
+  .display{font-family:'Archivo Black','Space Grotesk',sans-serif; text-transform:uppercase; letter-spacing:-.01em; line-height:.95;}
+  .label{font-family:'Space Mono',monospace; text-transform:uppercase; letter-spacing:.14em; font-size:.72rem; font-weight:700; color:var(--ink);}
+  .mute{color:var(--mute);}
+
+  /* ---- masthead ---- */
+  .masthead{border:var(--bd); background:var(--panel); box-shadow:var(--shadow); padding:0; margin-bottom:28px;}
+  .mast-bar{display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--ink); color:var(--acid); padding:8px 16px; font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; font-weight:700;}
+  .mast-bar .dot{color:var(--paper);}
+  .mast-body{padding:24px 22px 26px;}
+  h1.display{font-size:clamp(2.1rem,6.2vw,4.2rem); margin:0 0 .5rem;}
+  h1 .hl{background:var(--acid); padding:0 .12em; box-decoration-break:clone; -webkit-box-decoration-break:clone; border:2px solid #000;}
+  .dek{font-size:1rem; color:var(--soft); max-width:62ch; line-height:1.55; margin:.4rem 0 0;}
+
+  /* meta strip */
+  .meta{display:flex; flex-wrap:wrap; gap:0; border-top:var(--bd); margin-top:22px;}
+  .meta .cell{flex:1 1 180px; border-right:var(--bd); padding:12px 16px;}
+  .meta .cell:last-child{border-right:0;}
+  .meta .cell b{font-family:'Archivo Black',sans-serif; font-size:1.05rem;}
+  .scope-toggle{display:flex; align-items:center; gap:10px; cursor:pointer; user-select:none;}
+  .scope-toggle input{
+    appearance:none; -webkit-appearance:none; width:46px; height:24px; margin:0;
+    border:var(--bd); background:var(--panel); position:relative; cursor:pointer; flex:0 0 auto;
+  }
+  .scope-toggle input::after{
+    content:""; position:absolute; top:1px; left:1px; width:16px; height:16px; background:var(--ink);
+    transition:transform .12s steps(2,end);
+  }
+  .scope-toggle input:checked{background:var(--acid);}
+  .scope-toggle input:checked::after{transform:translateX(22px);}
+  .scope-toggle input:focus-visible{outline:3px solid var(--ink); outline-offset:3px;}
+
+  /* ---- KPI grid ---- */
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin:0 0 36px;}
+  .kpi{border:var(--bd); background:var(--panel); box-shadow:var(--shadow); padding:16px 16px 14px; position:relative;}
+  .kpi.feature{background:var(--acid);}
+  .kpi .tag{position:absolute; top:-3px; right:-3px; background:var(--ink); color:var(--acid); font-size:.6rem; letter-spacing:.16em; padding:3px 7px; font-weight:700;}
+  .kpi.feature .tag{color:var(--acid);}
+  .kpi .n{font-family:'Archivo Black',sans-serif; font-size:clamp(2rem,4vw,3rem); line-height:.9; letter-spacing:-.02em; margin-top:6px;}
+  .kpi .l{margin-top:12px;}
+  .kpi .s{font-family:'Space Mono',monospace; font-size:.78rem; color:var(--soft); margin-top:4px;}
+  .kpi.feature .s{color:#1a1a00;}
+
+  /* ---- section headings ---- */
+  h2.display{font-size:clamp(1.5rem,3vw,2.1rem); margin:46px 0 4px; display:inline-block;
+    background:var(--ink); color:var(--paper); padding:6px 14px; box-shadow:var(--shadow-sm);}
+  .note{color:var(--soft); font-size:.84rem; margin:14px 0 18px; max-width:70ch;}
+
+  /* ---- panels / charts ---- */
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+  .panel{border:var(--bd); background:var(--panel); box-shadow:var(--shadow); padding:16px 18px 14px;}
+  .panel h3.display{font-size:1.05rem; margin:0;}
+  .panel .cap{font-family:'Space Mono',monospace; text-transform:uppercase; letter-spacing:.14em; font-size:.68rem; color:var(--mute); margin:2px 0 12px;}
+
+  .chart{width:100%; height:auto; display:block;}
+  /* engine emits: rect.bar + .bar-tp/.bar-fp/.bar-fn/.bar-gold/.bar-model */
+  rect.bar{stroke:var(--ink); stroke-width:3px; rx:0;}
+  .bar-tp{fill:var(--tp);} .bar-fp{fill:var(--fp);} .bar-fn{fill:var(--fn);}
+  .bar-gold{fill:var(--gold);} .bar-model{fill:var(--model);}
+  text.bar-val{fill:var(--ink); font-family:'Archivo Black',sans-serif; font-size:15px;}
+  text.axis{fill:var(--ink); font-family:'Space Mono',monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase;}
+
+  .legend{display:flex; flex-wrap:wrap; gap:14px; font-family:'Space Mono',monospace; font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--soft); margin:14px 0 2px; border-top:var(--bd); padding-top:12px;}
+  .legend i{display:inline-block; width:13px; height:13px; border:2px solid #000; margin-right:7px; vertical-align:-2px;}
+
+  /* ---- tables (engine: .dash-table .metric-tbl / .pred-tbl) ---- */
+  .table-block{border:var(--bd); background:var(--panel); box-shadow:var(--shadow); overflow:auto;}
+  .dash-table{width:100%; border-collapse:collapse; font-family:'Space Mono',monospace; font-size:.85rem;}
+  .dash-table th{
+    text-align:left; font-weight:700; text-transform:uppercase; letter-spacing:.1em; font-size:.68rem;
+    color:var(--acid); background:var(--ink); padding:11px 12px; border-right:2px solid var(--ink); white-space:nowrap;}
+  .dash-table th:last-child{border-right:0;}
+  .dash-table td{padding:9px 12px; border-bottom:2px solid var(--ink); border-right:2px solid var(--ink);}
+  .dash-table td:last-child{border-right:0;}
+  .dash-table tbody tr:last-child td{border-bottom:0;}
+  .metric-tbl tbody tr:nth-child(even){background:var(--paper);}
+  .metric-tbl tbody tr:hover{background:var(--acid);}
+
+  /* ---- predictions controls ---- */
+  .controls{display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end; margin:0 0 18px;
+    border:var(--bd); background:var(--panel); box-shadow:var(--shadow); padding:16px;}
+  .field{display:flex; flex-direction:column; gap:6px;}
+  .field .label{display:block;}
+  select,input[type=text]{
+    font-family:'Space Mono',monospace; font-size:.86rem; font-weight:700; padding:9px 11px;
+    border:var(--bd); background:var(--panel); color:var(--ink); min-width:150px; border-radius:0; cursor:pointer;
+    box-shadow:var(--shadow-sm); appearance:none; -webkit-appearance:none;}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);
+    background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; padding-right:30px;}
+  input[type=text]{min-width:240px; cursor:text;}
+  input[type=text]::placeholder{color:var(--mute); text-transform:uppercase; letter-spacing:.06em; font-size:.78rem;}
+  select:focus-visible,input[type=text]:focus-visible{outline:none; background-color:var(--acid); border-color:var(--ink); box-shadow:var(--shadow);}
+  .field.grow{flex:1 1 240px;}
+  .count{margin-left:auto; align-self:center; font-family:'Archivo Black',sans-serif; font-size:.92rem;
+    background:var(--acid); border:var(--bd); padding:8px 12px; box-shadow:var(--shadow-sm); white-space:nowrap;}
+
+  /* ---- predictions layout ---- */
+  .pred-layout{display:grid; grid-template-columns:1.1fr .9fr; gap:22px; align-items:start;}
+  .pred-scroll{max-height:600px; overflow:auto; border:var(--bd); background:var(--panel); box-shadow:var(--shadow);}
+  .pred-tbl th{position:sticky; top:0; z-index:2;}
+  .prow{cursor:pointer;}
+  .prow:hover{background:var(--acid);}
+  .prow.match{box-shadow:inset 6px 0 0 var(--ink);}
+  .prow.mismatch{box-shadow:inset 6px 0 0 var(--acid-2);}
+  .prow.is-selected{background:var(--ink); color:var(--acid);}
+  .prow.is-selected td{border-right-color:var(--acid);}
+  .prow.is-selected .c-q1.q1-yes,.prow.is-selected .c-gold.q1-yes{color:var(--acid);}
+  /* label-state cells */
+  .c-order{font-family:'Archivo Black',sans-serif;}
+  .c-type{text-transform:uppercase; letter-spacing:.1em; font-size:.7rem; color:var(--soft);}
+  .c-section{font-weight:700;}
+  .prow.is-selected .c-type,.prow.is-selected .c-section{color:var(--acid);}
+  .c-q1,.c-gold{font-weight:700; text-transform:uppercase;}
+  .c-q1.q1-yes,.c-gold.q1-yes{background:var(--acid); color:var(--ink);}
+  .c-q1.q1-no,.c-gold.q1-no{color:var(--soft);}
+  .c-q1.q1-blank,.c-gold.q1-blank{color:var(--mute);}
+  .c-flag{text-align:center; font-family:'Archivo Black',sans-serif; font-size:1rem;}
+  .prow.match .c-flag{color:var(--ink);}
+  .prow.mismatch .c-flag{color:#000; background:var(--acid-2);}
+  .prow.is-selected.match .c-flag,.prow.is-selected.mismatch .c-flag{color:var(--acid); background:transparent;}
+
+  /* ---- detail ---- */
+  .detail{border:var(--bd); background:var(--panel); box-shadow:var(--shadow); padding:18px 18px 20px; position:sticky; top:18px;}
+  .detail-head{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+  .detail-order{font-family:'Archivo Black',sans-serif; background:var(--ink); color:var(--acid); padding:4px 10px; font-size:.82rem;}
+  .detail-type{font-family:'Space Mono',monospace; text-transform:uppercase; letter-spacing:.14em; font-size:.7rem; border:2px solid #000; padding:3px 9px;}
+  .detail-title{font-family:'Archivo Black',sans-serif; text-transform:uppercase; font-size:1.15rem; line-height:1.05; margin:.7rem 0 .7rem; letter-spacing:-.01em;}
+  .detail-text{font-family:'Space Mono',monospace; font-size:.82rem; color:var(--soft); max-height:210px; overflow:auto;
+    padding:12px 14px; background:var(--paper); border:var(--bd); white-space:pre-wrap; margin-bottom:16px; line-height:1.55;}
+  .detail-questions{display:flex; flex-direction:column; gap:0;}
+  .qrow{border:var(--bd); border-bottom:0; padding:11px 12px;}
+  .qrow:last-child{border-bottom:var(--bd);}
+  .qrow.match{background:var(--panel);}
+  .qrow.mismatch{background:var(--acid); }
+  .qrow-head{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:baseline;}
+  .qrow-q{font-family:'Archivo Black',sans-serif; text-transform:uppercase; font-size:.78rem;}
+  .qrow-labels{font-family:'Space Mono',monospace; font-size:.76rem; color:var(--ink); text-transform:uppercase; letter-spacing:.04em;}
+  .qrow-labels b{font-weight:700;}
+  .qrow-flag{font-family:'Archivo Black',sans-serif; margin-left:6px;}
+  .qrow.match .qrow-flag{color:var(--ink);}
+  .qrow.mismatch .qrow-flag{color:var(--ink);}
+  .qrow-span{font-family:'Space Mono',monospace; font-size:.78rem; color:var(--ink); margin:9px 0 0; padding:7px 10px; border-left:4px solid var(--ink); background:var(--paper);}
+  .qrow-just{font-family:'Space Mono',monospace; font-style:italic; font-size:.78rem; color:var(--soft); margin-top:7px;}
+  .detail-empty{font-family:'Space Mono',monospace; text-transform:uppercase; letter-spacing:.1em; color:var(--mute); padding:30px 8px; text-align:center;}
+
+  /* ---- footer ---- */
+  footer{margin-top:54px; border:var(--bd); background:var(--ink); color:var(--acid); box-shadow:var(--shadow);
+    padding:14px 18px; font-family:'Space Mono',monospace; text-transform:uppercase; letter-spacing:.12em; font-size:.72rem;}
+
+  /* ---- responsive ---- */
+  @media (max-width:980px){
+    .kpis{grid-template-columns:repeat(2,1fr);}
+    .cols,.pred-layout{grid-template-columns:1fr;}
+    .detail{position:static;}
+    .count{margin-left:0;}
+  }
+  @media (max-width:560px){
+    .kpis{grid-template-columns:1fr;}
+  }
+
+  /* ---- reduced motion ---- */
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ========== MASTHEAD ========== -->
+  <header class="masthead">
+    <div class="mast-bar">
+      <span><span data-dash="model-name">Baseline model</span> <span class="dot">//</span> PERFORMANCE AUDIT</span>
+      <span>U.S. STATUTES AT LARGE <span class="dot">//</span> VOL. 95</span>
+    </div>
+    <div class="mast-body">
+      <h1 class="display">Where the law<br><span class="hl">invites the public in</span></h1>
+      <p class="dek">An automated reading of <b data-dash="volume">the volume</b>, scored hard against
+        subject-matter-expert gold coding. The headline question is PARTICIPATION: when a statute calls on
+        people outside the federal government before a decision is made.</p>
+
+      <div class="meta">
+        <div class="cell">
+          <div class="label mute">Sections</div>
+          <b data-dash="n">600</b>
+        </div>
+        <div class="cell">
+          <div class="label mute">Gold-positive Q1</div>
+          <b data-dash="val:goldPos">—</b>
+        </div>
+        <div class="cell">
+          <div class="label mute">Base rate</div>
+          <b data-dash="val:baseRate">—</b>
+        </div>
+        <div class="cell">
+          <div class="label mute">Scoring scope</div>
+          <label class="scope-toggle"><input type="checkbox" data-dash="scope"> <span class="label">Sections only</span></label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== KPIs ========== -->
+  <section class="kpis" aria-label="Headline metrics">
+    <div class="kpi feature">
+      <span class="tag">HARD</span>
+      <div class="label">Q1 // F1</div>
+      <div class="n" data-dash="val:Q1.f1">—</div>
+      <div class="s">participation</div>
+    </div>
+    <div class="kpi">
+      <span class="tag">PREC</span>
+      <div class="label">Q1 // Precision</div>
+      <div class="n" data-dash="val:Q1.precision">—</div>
+      <div class="s"><span data-dash="val:Q1.fp">—</span> false positives</div>
+    </div>
+    <div class="kpi">
+      <span class="tag">REC</span>
+      <div class="label">Q1 // Recall</div>
+      <div class="n" data-dash="val:Q1.recall">—</div>
+      <div class="s"><span data-dash="val:Q1.fn">—</span> missed</div>
+    </div>
+    <div class="kpi">
+      <span class="tag">Q6</span>
+      <div class="label">Q6 // F1</div>
+      <div class="n" data-dash="val:Q6.f1">—</div>
+      <div class="s">construction</div>
+    </div>
+  </section>
+
+  <!-- ========== CHARTS ========== -->
+  <h2 class="display">Agreement with the experts</h2>
+  <p class="note">Bars count sections. A FALSE POSITIVE is the model claiming participation where the experts
+    saw none. A MISSED row is gold-positive the model called negative.</p>
+  <div class="cols">
+    <div class="panel">
+      <h3 class="display">Q1 // Participation</h3>
+      <div class="cap">Confusion vs gold</div>
+      <div data-dash="chart:confusion:Q1"></div>
+      <div class="legend">
+        <span><i style="background:var(--tp)"></i>True positive</span>
+        <span><i style="background:var(--fp)"></i>False positive</span>
+        <span><i style="background:var(--fn)"></i>Missed</span>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 class="display">Q6 // Construction</h3>
+      <div class="cap">Confusion vs gold</div>
+      <div data-dash="chart:confusion:Q6"></div>
+      <div class="legend">
+        <span><i style="background:var(--tp)"></i>True positive</span>
+        <span><i style="background:var(--fp)"></i>False positive</span>
+        <span><i style="background:var(--fn)"></i>Missed</span>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="display">Share labelled "Yes"</h2>
+  <p class="note">Gold (SME) versus the model's positive rate for Q1 and Q6. The participation base rate
+    is tiny, so balance matters more than raw accuracy.</p>
+  <div class="cols">
+    <div class="panel">
+      <h3 class="display">Yes-rate // Gold vs Model</h3>
+      <div class="cap">Positive share per question</div>
+      <div data-dash="chart:balance"></div>
+      <div class="legend">
+        <span><i style="background:var(--gold)"></i>Gold (SME)</span>
+        <span><i style="background:var(--model)"></i>Model</span>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 class="display">Headcount</h3>
+      <div class="cap">Set facts</div>
+      <p class="note" style="margin:6px 0 14px"><b data-dash="val:n">—</b> sections scored //
+        <b data-dash="val:goldPos">—</b> gold-positive for participation //
+        base rate <b data-dash="val:baseRate">—</b>.</p>
+      <p class="note" style="margin:0">Precision and recall are computed against the SME verdict, not raw
+        accuracy, because positives are rare.</p>
+    </div>
+  </div>
+
+  <!-- ========== METRIC TABLE ========== -->
+  <h2 class="display">Every question, scored</h2>
+  <p class="note">Conditional questions are scored only on the gold-positive participation rows, so their
+    n is small.</p>
+  <div class="table-block" data-dash="metric-table"></div>
+
+  <!-- ========== PREDICTIONS ========== -->
+  <h2 class="display">Read the model's work</h2>
+  <p class="note">Filter and search the 600 sections. Select a row to see the full text and the model's
+    reasoning beside the experts' verdict.</p>
+
+  <div class="controls">
+    <div class="field"><span class="label">Row type</span><span data-dash="filter:type"></span></div>
+    <div class="field"><span class="label">Predicted Q1</span><span data-dash="filter:q1"></span></div>
+    <div class="field"><span class="label">Vs gold</span><span data-dash="filter:agree"></span></div>
+    <div class="field grow"><span class="label">Search</span><input type="text" data-dash="search" placeholder="section title or text"></div>
+    <div class="count" data-dash="count">—</div>
+  </div>
+
+  <div class="pred-layout">
+    <div class="pred-scroll" data-dash="table"></div>
+    <div class="detail" data-dash="detail"></div>
+  </div>
+
+  <footer>Baseline model // automated participation coding // scored against SME gold // Vol. 95</footer>
+
+</div>
+<script src="data.js"></script><script src="core.js"></script><script src="app.js"></script>
+</body>
+</html>

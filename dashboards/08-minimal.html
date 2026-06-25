@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Participation Classification — Minimal Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#fcfcfd; --panel:#ffffff;
+    --ink:#1a1c22; --soft:#5c606b; --faint:#9a9ea9;
+    --hair:#ececf0; --hair-strong:#dddfe6;
+    --accent:#5b6cff; --accent-soft:#eef0ff;
+    /* chart tones — muted, restrained */
+    --tp:#5b6cff; --fp:#c9ccd6; --fn:#9aa0b3;
+    --gold:#1a1c22; --model:#5b6cff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    font-weight:300; line-height:1.65;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:1120px; margin:0 auto; padding:96px 40px 120px;}
+
+  /* ---- masthead ---- */
+  .kicker{
+    font-size:.72rem; font-weight:500; letter-spacing:.34em;
+    text-transform:uppercase; color:var(--accent); margin:0 0 28px;
+  }
+  h1{
+    font-weight:200; font-size:clamp(2.6rem,6.2vw,5rem);
+    line-height:1.05; letter-spacing:-.025em; margin:0 0 28px; max-width:20ch;
+    color:var(--ink);
+  }
+  .dek{
+    font-weight:300; font-size:clamp(1.05rem,1.8vw,1.35rem);
+    color:var(--soft); max-width:62ch; margin:0;
+  }
+  .meta{
+    display:flex; gap:40px; flex-wrap:wrap; align-items:center;
+    margin:48px 0 0; padding:22px 0 0; border-top:1px solid var(--hair);
+    font-size:.86rem; color:var(--soft); font-weight:300;
+  }
+  .meta b{font-weight:500; color:var(--ink);}
+  .meta .toggle{margin-left:auto; display:flex; align-items:center;}
+  .toggle label{
+    display:inline-flex; align-items:center; gap:10px; cursor:pointer;
+    font-size:.8rem; letter-spacing:.04em; color:var(--faint);
+  }
+  .toggle input{
+    appearance:none; -webkit-appearance:none; width:38px; height:20px;
+    background:var(--hair-strong); border-radius:20px; position:relative;
+    cursor:pointer; transition:background .25s ease; flex:none; margin:0;
+  }
+  .toggle input::after{
+    content:""; position:absolute; top:2px; left:2px; width:16px; height:16px;
+    background:#fff; border-radius:50%; box-shadow:0 1px 3px rgba(20,24,40,.18);
+    transition:transform .25s ease;
+  }
+  .toggle input:checked{background:var(--accent);}
+  .toggle input:checked::after{transform:translateX(18px);}
+  .toggle input:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
+
+  /* ---- section rhythm ---- */
+  .section{margin-top:112px;}
+  .eyebrow{
+    font-size:.7rem; font-weight:500; letter-spacing:.28em; text-transform:uppercase;
+    color:var(--faint); margin:0 0 14px;
+  }
+  h2{
+    font-weight:200; font-size:clamp(1.7rem,3vw,2.4rem); letter-spacing:-.02em;
+    line-height:1.1; margin:0 0 12px; color:var(--ink);
+  }
+  .note{color:var(--soft); font-weight:300; font-size:.98rem; max-width:64ch; margin:0 0 44px;}
+
+  /* ---- KPI row — oversized thin numbers, tiny captions ---- */
+  .kpis{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:56px;
+    margin-top:80px; padding:0;
+  }
+  .kpi .n{
+    font-weight:200; font-size:clamp(3rem,6vw,4.4rem); line-height:1;
+    letter-spacing:-.03em; color:var(--ink); font-variant-numeric:tabular-nums;
+  }
+  .kpi .l{
+    font-size:.7rem; font-weight:500; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--accent); margin-top:18px;
+  }
+  .kpi .s{font-size:.82rem; font-weight:300; color:var(--faint); margin-top:6px;}
+  .kpi .s b{font-weight:500; color:var(--soft);}
+
+  /* ---- chart panels — borderless, separated by space + hairline ---- */
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:72px;}
+  .panel{background:transparent; padding:0;}
+  .panel h3{
+    font-weight:400; font-size:1.05rem; letter-spacing:-.01em; margin:0 0 2px; color:var(--ink);
+  }
+  .panel .cap{
+    font-size:.72rem; font-weight:500; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--faint); margin-bottom:24px;
+  }
+
+  /* charts: thin, muted, airy */
+  .chart{width:100%; height:auto; overflow:visible;}
+  .bar{transition:opacity .3s ease;}
+  .bar-tp{fill:var(--tp)} .bar-fp{fill:var(--fp)} .bar-fn{fill:var(--fn)}
+  .bar-gold{fill:var(--gold)} .bar-model{fill:var(--model)}
+  .bar-val{fill:var(--ink); font-family:'Inter',sans-serif; font-weight:300; font-size:15px;}
+  .axis{
+    fill:var(--faint); font-family:'Inter',sans-serif; font-weight:500;
+    font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+  }
+  .legend{
+    display:flex; gap:24px; flex-wrap:wrap; font-size:.78rem; font-weight:300;
+    color:var(--soft); margin:24px 0 0;
+  }
+  .legend i{
+    display:inline-block; width:9px; height:9px; border-radius:50%;
+    margin-right:8px; vertical-align:0;
+  }
+
+  /* ---- tables ---- */
+  .dash-table{width:100%; border-collapse:collapse; font-size:.9rem; font-weight:300;}
+  .dash-table th{
+    text-align:left; font-weight:500; color:var(--faint); font-size:.68rem;
+    letter-spacing:.16em; text-transform:uppercase; padding:14px 16px;
+    border-bottom:1px solid var(--hair-strong);
+  }
+  .dash-table td{
+    padding:15px 16px; border-bottom:1px solid var(--hair); color:var(--soft);
+    font-variant-numeric:tabular-nums;
+  }
+  .dash-table td:first-child{color:var(--ink); font-weight:400;}
+  .metric-tbl{max-width:880px;}
+  .metric-tbl tbody tr{transition:background .2s ease;}
+  .metric-tbl tbody tr:hover{background:var(--accent-soft);}
+
+  /* ---- predictions controls ---- */
+  .controls{
+    display:flex; gap:28px; flex-wrap:wrap; align-items:flex-end;
+    margin:0 0 8px; padding-bottom:28px; border-bottom:1px solid var(--hair);
+  }
+  .field{display:flex; flex-direction:column; gap:8px;}
+  .field.grow{flex:1; min-width:200px;}
+  .field label{
+    font-size:.66rem; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:var(--faint);
+  }
+  select,input[type=text]{
+    font:inherit; font-weight:300; font-size:.92rem; padding:9px 2px;
+    border:0; border-bottom:1px solid var(--hair-strong); background:transparent;
+    color:var(--ink); min-width:130px; transition:border-color .2s ease;
+  }
+  select{cursor:pointer;}
+  input[type=text]{width:100%;}
+  input[type=text]::placeholder{color:var(--faint); font-weight:300;}
+  select:focus,input[type=text]:focus{outline:none; border-bottom-color:var(--accent);}
+  select:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--accent); outline-offset:4px; border-radius:2px;}
+  .count{
+    margin-left:auto; align-self:center; color:var(--faint); font-size:.82rem;
+    font-weight:300; letter-spacing:.04em; font-variant-numeric:tabular-nums;
+  }
+
+  /* ---- predictions layout ---- */
+  .pred-layout{display:grid; grid-template-columns:1.1fr .9fr; gap:64px; align-items:start; margin-top:36px;}
+  .pred-scroll{max-height:600px; overflow:auto;}
+  .pred-scroll::-webkit-scrollbar{width:8px; height:8px;}
+  .pred-scroll::-webkit-scrollbar-thumb{background:var(--hair-strong); border-radius:8px;}
+  .pred-tbl th{position:sticky; top:0; background:var(--paper); z-index:1;}
+  .prow{cursor:pointer; transition:background .2s ease;}
+  .prow:hover{background:var(--accent-soft);}
+  .prow.is-selected{background:var(--accent-soft); box-shadow:inset 2px 0 0 var(--accent);}
+  .c-q1,.c-gold{font-weight:300;}
+  .c-q1.q1-yes,.c-gold.q1-yes{color:var(--accent); font-weight:500;}
+  .c-q1.q1-no,.c-gold.q1-no{color:var(--faint);}
+  .c-q1.q1-blank,.c-gold.q1-blank{color:var(--faint);}
+  .c-flag{text-align:center; font-weight:400;}
+  .prow.match .c-flag{color:var(--accent);}
+  .prow.mismatch .c-flag{color:var(--fn);}
+
+  /* ---- detail ---- */
+  .detail{position:sticky; top:32px; padding:0;}
+  .detail-head{
+    display:flex; gap:18px; font-size:.68rem; font-weight:500; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--faint); margin-bottom:6px;
+  }
+  .detail-order{color:var(--accent);}
+  .detail-title{font-weight:300; font-size:1.45rem; letter-spacing:-.02em; line-height:1.2; margin:0 0 22px; color:var(--ink);}
+  .detail-text{
+    font-size:.92rem; font-weight:300; color:var(--soft); line-height:1.7;
+    max-height:220px; overflow:auto; padding:0 0 0 20px;
+    border-left:1px solid var(--hair-strong); white-space:pre-wrap; margin-bottom:36px;
+  }
+  .detail-text::-webkit-scrollbar{width:6px;}
+  .detail-text::-webkit-scrollbar-thumb{background:var(--hair-strong); border-radius:6px;}
+  .qrow{border-top:1px solid var(--hair); padding:18px 0;}
+  .qrow:last-child{border-bottom:1px solid var(--hair);}
+  .qrow-head{display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; align-items:baseline;}
+  .qrow-q{font-weight:400; font-size:.92rem; color:var(--ink);}
+  .qrow-labels{font-size:.82rem; font-weight:300; color:var(--faint);}
+  .qrow-labels b{font-weight:500; color:var(--soft);}
+  .qrow-flag{margin-left:6px;}
+  .qrow.match .qrow-flag{color:var(--accent);}
+  .qrow.mismatch .qrow-flag{color:var(--fn);}
+  .qrow-span{
+    font-size:.85rem; font-weight:300; color:var(--soft); margin:12px 0 0;
+    padding-left:16px; border-left:2px solid var(--accent);
+  }
+  .qrow-just{font-size:.85rem; font-weight:300; color:var(--faint); font-style:italic; margin-top:8px; line-height:1.6;}
+  .detail-empty{color:var(--faint); font-weight:300; font-size:.95rem;}
+
+  footer{
+    margin-top:120px; padding-top:28px; border-top:1px solid var(--hair);
+    color:var(--faint); font-size:.78rem; font-weight:300; letter-spacing:.04em;
+  }
+
+  /* ---- responsive ---- */
+  @media (max-width:980px){
+    .wrap{padding:64px 28px 90px;}
+    .kpis{grid-template-columns:1fr 1fr; gap:48px;}
+    .cols{grid-template-columns:1fr; gap:64px;}
+    .pred-layout{grid-template-columns:1fr; gap:48px;}
+    .detail{position:static;}
+    .section{margin-top:84px;}
+  }
+  @media (max-width:560px){
+    .kpis{grid-template-columns:1fr 1fr; gap:36px;}
+    .meta{gap:24px;}
+    .controls{gap:20px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important; animation:none!important; scroll-behavior:auto!important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker"><span data-dash="model-name">Baseline model</span> &middot; Performance review</p>
+  <h1>Where the statutes invite the public in</h1>
+  <p class="dek">An automated reading of <span data-dash="volume">the volume</span>, scored against
+    subject-matter-expert coding. The hard question is participation — when a law calls on people
+    outside the federal government before a decision.</p>
+
+  <div class="meta">
+    <span><b data-dash="n">600</b> sections</span>
+    <span>Scored <b data-dash="val:n">—</b></span>
+    <span>Gold-positive <b data-dash="val:goldPos">—</b></span>
+    <span>Base rate <b data-dash="val:baseRate">—</b></span>
+    <span>Questions Q1&ndash;Q6</span>
+    <span class="toggle"><label><input type="checkbox" data-dash="scope"> Sections only</label></span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n" data-dash="val:Q1.f1">—</div><div class="l">Q1 &middot; F1</div><div class="s">participation</div></div>
+    <div class="kpi"><div class="n" data-dash="val:Q1.precision">—</div><div class="l">Q1 &middot; Precision</div><div class="s"><b data-dash="val:Q1.fp">—</b> false positives</div></div>
+    <div class="kpi"><div class="n" data-dash="val:Q1.recall">—</div><div class="l">Q1 &middot; Recall</div><div class="s"><b data-dash="val:Q1.fn">—</b> missed</div></div>
+    <div class="kpi"><div class="n" data-dash="val:Q6.f1">—</div><div class="l">Q6 &middot; F1</div><div class="s">construction</div></div>
+  </div>
+
+  <section class="section">
+    <p class="eyebrow">Agreement</p>
+    <h2>How the model agrees with the experts</h2>
+    <p class="note">Bars count sections. A false positive is the model claiming participation where the experts saw none.</p>
+    <div class="cols">
+      <div class="panel">
+        <h3>Q1 — Participation</h3>
+        <div class="cap">Confusion vs gold</div>
+        <div data-dash="chart:confusion:Q1"></div>
+        <div class="legend"><span><i style="background:var(--tp)"></i>True positive</span><span><i style="background:var(--fp)"></i>False positive</span><span><i style="background:var(--fn)"></i>Missed</span></div>
+      </div>
+      <div class="panel">
+        <h3>Share labelled Yes</h3>
+        <div class="cap">Gold vs model</div>
+        <div data-dash="chart:balance"></div>
+        <div class="legend"><span><i style="background:var(--gold)"></i>Gold (SME)</span><span><i style="background:var(--model)"></i>Model</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="eyebrow">Construction</p>
+    <h2>Q6 — Physical construction</h2>
+    <p class="note">The second headline question, where the model performs notably better.</p>
+    <div class="cols">
+      <div class="panel">
+        <h3>Q6 — Construction</h3>
+        <div class="cap">Confusion vs gold</div>
+        <div data-dash="chart:confusion:Q6"></div>
+        <div class="legend"><span><i style="background:var(--tp)"></i>True positive</span><span><i style="background:var(--fp)"></i>False positive</span><span><i style="background:var(--fn)"></i>Missed</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="eyebrow">Detail</p>
+    <h2>Every question, scored</h2>
+    <p class="note">Conditional questions are scored only on the gold-positive participation rows, so their n is small.</p>
+    <div data-dash="metric-table"></div>
+  </section>
+
+  <section class="section">
+    <p class="eyebrow">Explore</p>
+    <h2>Read the model's work</h2>
+    <p class="note">Filter and search the sections; select one to see the text and the model's reasoning beside the experts' verdict.</p>
+    <div class="controls">
+      <div class="field"><label>Row type</label><span data-dash="filter:type"></span></div>
+      <div class="field"><label>Predicted Q1</label><span data-dash="filter:q1"></span></div>
+      <div class="field"><label>Vs gold</label><span data-dash="filter:agree"></span></div>
+      <div class="field grow"><label>Search</label><input type="text" data-dash="search" placeholder="Section title or text…"></div>
+      <div class="count" data-dash="count">—</div>
+    </div>
+    <div class="pred-layout">
+      <div class="pred-scroll" data-dash="table"></div>
+      <div class="detail" data-dash="detail"></div>
+    </div>
+  </section>
+
+  <footer>Baseline model &middot; Automated participation coding &middot; Scored against SME gold &middot; Vol. 95.</footer>
+</div>
+<script src="data.js"></script><script src="core.js"></script><script src="app.js"></script>
+</body>
+</html>

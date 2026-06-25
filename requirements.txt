@@ -1,0 +1,16 @@
+# text-classification-pipeline dependencies
+# Pinned to the shared project venv (uv-managed CPython 3.11.6).
+# Install:  pip install -r requirements.txt
+
+# --- Core runtime ---
+pandas==3.0.3
+openpyxl==3.1.5            # Excel read/write engine (pd.read_excel/to_excel engine="openpyxl")
+claude-agent-sdk==0.2.94  # LLM labelling; authenticates via Claude Code / subscription (no API key)
+
+# --- Results dashboard (Streamlit) ---
+streamlit==1.58.0
+plotly==6.8.0
+
+# --- Dashboard screenshot verification only (optional) ---
+# Requires a one-time `playwright install` to fetch browser binaries.
+playwright==1.60.0

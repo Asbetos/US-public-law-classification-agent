@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>participation.eval — terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* GitHub-dark / syntax palette */
+    --bg:#0d1117; --bg-2:#010409; --panel:#161b22; --panel-2:#0e1117;
+    --rule:#21262d; --rule-2:#30363d;
+    --fg:#c9d1d9; --muted:#8b949e; --comment:#6e7681; --dim:#484f58;
+    --green:#3fb950; --green-d:#238636;
+    --cyan:#39c5cf; --magenta:#d2a8ff; --orange:#ffa657;
+    --blue:#58a6ff; --red:#f85149; --yellow:#e3b341;
+    --grey-bar:#484f58;
+    /* semantic chart bindings */
+    --tp:#3fb950; --fp:#f85149; --fn:#484f58; --gold:#39c5cf; --model:#d2a8ff;
+    --sel:rgba(57,197,207,.12); --sel-edge:#39c5cf;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg-2);
+    color:var(--fg);
+    font-family:'JetBrains Mono','Fira Code',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:14px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding:18px;
+  }
+  a{color:var(--cyan)}
+  .mono{font-family:'JetBrains Mono','Fira Code',ui-monospace,monospace}
+  .comment{color:var(--comment)}
+  .tok-green{color:var(--green)} .tok-cyan{color:var(--cyan)}
+  .tok-mag{color:var(--magenta)} .tok-orange{color:var(--orange)}
+  .tok-blue{color:var(--blue)} .tok-red{color:var(--red)} .tok-yellow{color:var(--yellow)}
+
+  /* ---- faux window chrome ---- */
+  .window{max-width:1240px; margin:0 auto; border:1px solid var(--rule-2);
+    border-radius:10px; overflow:hidden; background:var(--bg);
+    box-shadow:0 20px 60px rgba(1,4,9,.6), 0 0 0 1px rgba(255,255,255,.02);}
+  .titlebar{display:flex; align-items:center; gap:12px; padding:9px 14px;
+    background:linear-gradient(#21262d,#161b22); border-bottom:1px solid var(--rule-2);}
+  .dots{display:flex; gap:8px}
+  .dots i{width:12px; height:12px; border-radius:50%; display:inline-block; border:1px solid rgba(0,0,0,.25)}
+  .dots .r{background:#ff5f56} .dots .y{background:#ffbd2e} .dots .g{background:#27c93f}
+  .titlebar .path{color:var(--muted); font-size:.8rem; letter-spacing:.02em}
+  .titlebar .path b{color:var(--fg); font-weight:600}
+  .titlebar .right{margin-left:auto; display:flex; align-items:center; gap:14px; font-size:.74rem; color:var(--comment)}
+  .scope-toggle{display:flex; align-items:center; gap:7px; cursor:pointer; user-select:none; color:var(--muted)}
+  .scope-toggle input{
+    appearance:none; -webkit-appearance:none; width:30px; height:16px; border-radius:8px;
+    background:var(--rule-2); border:1px solid var(--rule-2); position:relative; cursor:pointer; outline:none;
+    transition:background .15s ease;
+  }
+  .scope-toggle input::after{content:""; position:absolute; top:1px; left:1px; width:12px; height:12px;
+    border-radius:50%; background:var(--comment); transition:transform .15s ease,background .15s ease}
+  .scope-toggle input:checked{background:rgba(63,185,80,.25); border-color:var(--green-d)}
+  .scope-toggle input:checked::after{transform:translateX(14px); background:var(--green)}
+  .scope-toggle input:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--cyan)}
+
+  /* ---- tab bar ---- */
+  .tabbar{display:flex; align-items:stretch; background:var(--bg-2); border-bottom:1px solid var(--rule-2);
+    overflow-x:auto; font-size:.78rem}
+  .tab{padding:9px 16px; color:var(--comment); border-right:1px solid var(--rule-2);
+    white-space:nowrap; display:flex; align-items:center; gap:7px}
+  .tab .ic{width:8px; height:8px; border-radius:1px; display:inline-block; background:var(--comment)}
+  .tab.active{color:var(--fg); background:var(--bg); border-top:2px solid var(--orange); padding-top:7px}
+  .tab.active .ic{background:var(--orange)}
+  .tab.muted .ic{background:var(--cyan)}
+
+  /* ---- body / editor area ---- */
+  .editor{display:flex; min-height:200px; background:var(--bg)}
+  .gutter{flex:0 0 auto; width:46px; text-align:right; padding:24px 10px 40px; color:var(--dim);
+    border-right:1px solid var(--rule); font-size:.72rem; user-select:none; line-height:1.75;}
+  .gutter span{display:block}
+  .content{flex:1 1 auto; min-width:0; padding:22px 26px 40px}
+
+  .prompt{color:var(--green); font-weight:600}
+  .prompt::before{content:"$ "; color:var(--green-d)}
+  .h-comment{color:var(--comment); font-size:.82rem; margin:0 0 4px}
+  h1.title{font-size:1.05rem; font-weight:700; margin:2px 0 4px; color:var(--fg); letter-spacing:.01em}
+  h1.title .fn{color:var(--magenta)}
+  h1.title .paren{color:var(--fg)}
+  .lead{color:var(--muted); font-size:.86rem; max-width:74ch; margin:0 0 4px}
+  .lead .v{color:var(--cyan)}
+
+  /* meta line / output stream */
+  .metaline{color:var(--comment); font-size:.8rem; margin:14px 0 0; display:flex; flex-wrap:wrap; gap:6px 22px}
+  .metaline b{color:var(--cyan); font-weight:600}
+  .metaline .k{color:var(--muted)}
+  .ret{color:var(--magenta)}
+
+  /* ---- section headers ---- */
+  h2{font-size:.9rem; font-weight:700; margin:34px 0 4px; color:var(--fg);
+     padding-bottom:7px; border-bottom:1px solid var(--rule);}
+  h2 .hash{color:var(--comment); font-weight:600}
+  h2 .kw{color:var(--orange)}
+  .note{color:var(--comment); font-size:.8rem; margin:.4rem 0 .9rem}
+  .note::before{content:"// "; color:var(--dim)}
+
+  /* ---- console / KPI readout ---- */
+  .console{background:var(--bg-2); border:1px solid var(--rule-2); border-radius:8px; padding:4px 0; margin:0 0 6px}
+  .console .barline{display:flex; align-items:center; gap:10px; padding:7px 16px; border-bottom:1px solid var(--rule);
+    font-size:.78rem; color:var(--comment)}
+  .console .barline:last-child{border-bottom:0}
+  .console .barline .label{flex:0 0 auto; color:var(--muted); min-width:0}
+  .console .barline .key{color:var(--cyan)}
+  .console .barline .val{margin-left:auto; font-weight:700; font-size:.92rem; font-variant-numeric:tabular-nums}
+  .console .barline .sub{color:var(--comment); font-weight:400; font-size:.74rem; margin-left:10px}
+  .v-good{color:var(--green)} .v-warn{color:var(--orange)} .v-info{color:var(--cyan)} .v-mag{color:var(--magenta)}
+
+  /* KPI grid (cards) */
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:6px 0 0}
+  .kpi{background:var(--panel); border:1px solid var(--rule-2); border-radius:8px; padding:14px 15px; position:relative;
+       border-left:3px solid var(--rule-2)}
+  .kpi.q1f1{border-left-color:var(--orange)}
+  .kpi.prec{border-left-color:var(--red)}
+  .kpi.rec{border-left-color:var(--grey-bar)}
+  .kpi.q6{border-left-color:var(--green)}
+  .kpi .lab{font-size:.68rem; letter-spacing:.06em; color:var(--comment); text-transform:lowercase}
+  .kpi .lab .dot{color:var(--dim)}
+  .kpi .num{font-size:2.1rem; font-weight:800; line-height:1.05; margin-top:6px; font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+  .kpi.q1f1 .num{color:var(--orange)} .kpi.prec .num{color:var(--red)}
+  .kpi.rec .num{color:var(--fg)} .kpi.q6 .num{color:var(--green)}
+  .kpi .meta{font-size:.74rem; color:var(--comment); margin-top:6px}
+  .kpi .meta b{color:var(--muted); font-weight:600}
+
+  /* ---- chart panels ---- */
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .panel{background:var(--panel); border:1px solid var(--rule-2); border-radius:8px; padding:14px 16px 10px}
+  .panel h3{margin:0 0 2px; font-size:.82rem; font-weight:700; color:var(--fg)}
+  .panel h3 .kw{color:var(--cyan)}
+  .panel .cap{color:var(--comment); font-size:.74rem; margin-bottom:8px}
+  .panel .cap::before{content:"// "; color:var(--dim)}
+
+  /* charts (SVG) */
+  .chart{width:100%; height:auto; display:block}
+  rect.bar{transition:opacity .15s ease}
+  .chart:hover rect.bar{opacity:.92}
+  .bar-tp{fill:var(--tp)} .bar-fp{fill:var(--fp)} .bar-fn{fill:var(--fn)}
+  .bar-gold{fill:var(--gold)} .bar-model{fill:var(--model)}
+  text.bar-val{fill:var(--fg); font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13px}
+  text.axis{fill:var(--comment); font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; font-size:.74rem; color:var(--muted); margin:8px 2px 8px}
+  .legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px}
+
+  /* ---- tables (engine emits .dash-table / .metric-tbl / .pred-tbl) ---- */
+  .dash-table{width:100%; border-collapse:collapse; font-size:.8rem; font-variant-numeric:tabular-nums}
+  .dash-table th{text-align:left; font-weight:600; color:var(--comment); font-size:.68rem;
+    letter-spacing:.06em; text-transform:uppercase; padding:8px 12px; border-bottom:1px solid var(--rule-2);
+    background:var(--bg-2);}
+  .dash-table td{padding:7px 12px; border-bottom:1px solid var(--rule); color:var(--fg)}
+  .metric-tbl{border:1px solid var(--rule-2); border-radius:6px; overflow:hidden}
+  .metric-tbl tbody tr:hover{background:rgba(56,139,253,.07)}
+  .metric-tbl tbody td:first-child{color:var(--muted)}
+  .metric-tbl tbody td:nth-child(n+3){color:var(--cyan)}
+  .metric-tbl tbody tr td:last-child{color:var(--magenta)}
+
+  /* ---- predictions: faux query prompt ---- */
+  .query{background:var(--bg-2); border:1px solid var(--rule-2); border-radius:8px; padding:12px 16px; margin:6px 0 14px}
+  .query .ps1{color:var(--green); font-size:.82rem; font-weight:600; display:block; margin-bottom:10px}
+  .query .ps1::before{content:"> "; color:var(--green-d)}
+  .query .ps1 .cmd{color:var(--orange)}
+  .caret{display:inline-block; width:8px; height:1.05em; background:var(--green); vertical-align:-2px;
+    margin-left:2px; animation:blink 1.05s steps(1,end) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .controls{display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end}
+  .field{display:flex; flex-direction:column; gap:5px}
+  .field>label{font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; color:var(--comment)}
+  .field>label::before{content:"--"; color:var(--dim); margin-right:3px}
+  select,input[type=text]{
+    font:inherit; font-size:.8rem; padding:7px 10px; border:1px solid var(--rule-2);
+    background:var(--panel-2); border-radius:5px; color:var(--fg); min-width:140px; outline:none;
+  }
+  select{cursor:pointer}
+  input[type=text]{min-width:240px}
+  select:hover,input[type=text]:hover{border-color:var(--dim)}
+  select:focus-visible,input[type=text]:focus-visible{border-color:var(--cyan); box-shadow:0 0 0 2px rgba(57,197,207,.25)}
+  input[type=text]::placeholder{color:var(--dim)}
+  .count{margin-left:auto; align-self:flex-end; color:var(--comment); font-size:.78rem;
+    background:var(--panel); border:1px solid var(--rule-2); border-radius:20px; padding:6px 12px}
+  .count::before{content:"rows: "; color:var(--dim)}
+
+  .pred-layout{display:grid; grid-template-columns:1.1fr .9fr; gap:16px; align-items:start}
+  .pred-scroll{max-height:580px; overflow:auto; border:1px solid var(--rule-2); border-radius:8px; background:var(--panel-2)}
+  .pred-tbl th{position:sticky; top:0; z-index:1; background:var(--bg-2); box-shadow:inset 0 -1px 0 var(--rule-2)}
+  tr.prow{cursor:pointer}
+  tr.prow:hover{background:rgba(56,139,253,.08)}
+  tr.prow.is-selected{background:var(--sel); box-shadow:inset 3px 0 0 var(--sel-edge)}
+  /* Q1 label state cells */
+  .c-q1.q1-yes,.c-gold.q1-yes{color:var(--green); font-weight:700}
+  .c-q1.q1-no,.c-gold.q1-no{color:var(--comment)}
+  .c-q1.q1-blank,.c-gold.q1-blank{color:var(--dim)}
+  .c-order{color:var(--dim)}
+  .c-type{color:var(--magenta)}
+  .c-section{color:var(--fg)}
+  .c-flag{text-align:center; font-weight:800}
+  tr.prow.match .c-flag{color:var(--green)}
+  tr.prow.mismatch .c-flag{color:var(--red)}
+  tr.prow.match{box-shadow:inset 2px 0 0 rgba(63,185,80,.4)}
+  tr.prow.mismatch{box-shadow:inset 2px 0 0 rgba(248,81,73,.5)}
+
+  /* ---- detail panel ---- */
+  .detail{background:var(--panel); border:1px solid var(--rule-2); border-radius:8px; padding:18px; position:sticky; top:8px}
+  .detail-head{display:flex; gap:10px; align-items:center; font-size:.72rem; letter-spacing:.05em;
+    text-transform:uppercase; color:var(--comment)}
+  .detail-order{color:var(--orange); font-weight:700}
+  .detail-type{color:var(--magenta); border:1px solid var(--rule-2); border-radius:4px; padding:1px 7px}
+  .detail-title{font-size:1rem; font-weight:700; color:var(--fg); margin:.5rem 0 .7rem; line-height:1.35}
+  .detail-text{font-size:.8rem; color:var(--muted); max-height:210px; overflow:auto; padding:12px 14px;
+    background:var(--bg-2); border:1px solid var(--rule); border-left:3px solid var(--cyan); border-radius:5px;
+    white-space:pre-wrap; margin-bottom:14px; line-height:1.6}
+  .detail-questions{display:flex; flex-direction:column}
+  .qrow{border-top:1px solid var(--rule); padding:11px 0 11px 12px; margin-left:-12px; border-left:3px solid transparent}
+  .qrow.match{border-left-color:rgba(63,185,80,.5)}
+  .qrow.mismatch{border-left-color:rgba(248,81,73,.6)}
+  .qrow-head{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  .qrow-q{font-weight:700; color:var(--fg); font-size:.82rem}
+  .qrow-labels{font-size:.78rem; color:var(--comment)}
+  .qrow-labels b{color:var(--fg); font-weight:600}
+  .qrow-flag{font-weight:800; margin-left:4px}
+  .qrow.match .qrow-flag{color:var(--green)}
+  .qrow.mismatch .qrow-flag{color:var(--red)}
+  .qrow-span{font-size:.78rem; color:var(--cyan); margin:7px 0 0; padding-left:12px; border-left:2px solid var(--rule-2)}
+  .qrow-just{font-size:.78rem; color:var(--comment); margin-top:6px}
+  .qrow-just::before{content:"// "; color:var(--dim)}
+  .detail-empty{color:var(--comment); font-size:.84rem}
+  .detail-empty::before{content:"// "; color:var(--dim)}
+
+  /* ---- statusbar footer ---- */
+  .statusbar{display:flex; align-items:center; gap:18px; flex-wrap:wrap; padding:8px 16px;
+    background:linear-gradient(#161b22,#0e1117); border-top:1px solid var(--rule-2); font-size:.72rem; color:var(--comment)}
+  .statusbar .seg{display:flex; align-items:center; gap:7px}
+  .statusbar .seg.green{color:var(--green)}
+  .statusbar .seg .ic{width:8px; height:8px; border-radius:50%; background:currentColor; display:inline-block}
+  .statusbar .spacer{margin-left:auto}
+
+  /* ---- responsive ---- */
+  @media (max-width:900px){
+    body{padding:8px}
+    .gutter{display:none}
+    .content{padding:18px 14px 30px}
+    .kpis{grid-template-columns:1fr 1fr}
+    .cols,.pred-layout{grid-template-columns:1fr}
+    .detail{position:static}
+    .count{margin-left:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important; animation:none!important}
+    .caret{animation:none!important; opacity:1}
+  }
+</style>
+</head>
+<body>
+<div class="window">
+
+  <!-- faux window chrome -->
+  <div class="titlebar">
+    <div class="dots"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+    <div class="path">~/eval/<b>participation</b> — <span data-dash="model-name">baseline model</span></div>
+    <div class="right">
+      <label class="scope-toggle" title="Limit metrics to Section rows only">
+        <input type="checkbox" data-dash="scope"> sections-only
+      </label>
+      <span>UTF-8</span><span>monospace</span>
+    </div>
+  </div>
+
+  <!-- tab bar -->
+  <div class="tabbar">
+    <div class="tab active"><span class="ic"></span>metrics.log</div>
+    <div class="tab muted"><span class="ic"></span>confusion.svg</div>
+    <div class="tab muted"><span class="ic"></span>predictions.tsv</div>
+    <div class="tab"><span class="ic"></span>README.md</div>
+  </div>
+
+  <!-- editor area -->
+  <div class="editor">
+    <div class="gutter" aria-hidden="true">
+      <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span>
+      <span>06</span><span>07</span><span>08</span><span>09</span><span>10</span>
+      <span>11</span><span>12</span><span>13</span><span>14</span><span>15</span>
+    </div>
+    <div class="content">
+
+      <p class="prompt">eval --task participation --vs gold</p>
+      <p class="h-comment">/* automated coding of U.S. Statutes at Large, scored against subject-matter-expert gold */</p>
+      <h1 class="title"><span class="fn">classify</span><span class="paren">(</span>Q1<span class="comment">..</span>Q6<span class="paren">)</span> &mdash; participation review</h1>
+      <p class="lead">Reading <span class="v" data-dash="volume">the volume</span> across
+        <b data-dash="n">600</b> sections. The headline question is participation: does a section call on
+        parties outside the federal government before a decision is made.</p>
+
+      <p class="metaline">
+        <span><span class="k">n_sections</span> = <b data-dash="n">600</b></span>
+        <span><span class="k">gold_positive</span> = <b data-dash="val:goldPos">—</b></span>
+        <span><span class="k">base_rate</span> = <b data-dash="val:baseRate">—</b></span>
+        <span class="comment">// rare-positive task &rarr; <span class="ret">P / R / F1 / &kappa;</span> over accuracy</span>
+      </p>
+
+      <!-- console KPI readout -->
+      <h2><span class="hash">##</span> <span class="kw">readout</span> &mdash; headline metrics</h2>
+      <p class="note">stdout of the scorer; green = strong, orange = watch, red = error count.</p>
+
+      <div class="console" role="group" aria-label="headline metric readout">
+        <div class="barline"><span class="label"><span class="key">Q1.f1</span> participation</span>
+          <span class="val v-warn" data-dash="val:Q1.f1">—</span><span class="sub">macro f1</span></div>
+        <div class="barline"><span class="label"><span class="key">Q1.precision</span> exactness</span>
+          <span class="val v-info" data-dash="val:Q1.precision">—</span>
+          <span class="sub">fp = <span class="v-warn" data-dash="val:Q1.fp">—</span></span></div>
+        <div class="barline"><span class="label"><span class="key">Q1.recall</span> coverage</span>
+          <span class="val v-info" data-dash="val:Q1.recall">—</span>
+          <span class="sub">fn = <span class="v-warn" data-dash="val:Q1.fn">—</span></span></div>
+        <div class="barline"><span class="label"><span class="key">Q6.f1</span> construction</span>
+          <span class="val v-good" data-dash="val:Q6.f1">—</span><span class="sub">macro f1</span></div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi q1f1"><div class="lab">Q1 <span class="dot">·</span> f1</div>
+          <div class="num" data-dash="val:Q1.f1">—</div><div class="meta">participation, the hard call</div></div>
+        <div class="kpi prec"><div class="lab">Q1 <span class="dot">·</span> precision</div>
+          <div class="num" data-dash="val:Q1.precision">—</div>
+          <div class="meta"><b data-dash="val:Q1.fp">—</b> false positives</div></div>
+        <div class="kpi rec"><div class="lab">Q1 <span class="dot">·</span> recall</div>
+          <div class="num" data-dash="val:Q1.recall">—</div>
+          <div class="meta"><b data-dash="val:Q1.fn">—</b> missed</div></div>
+        <div class="kpi q6"><div class="lab">Q6 <span class="dot">·</span> f1</div>
+          <div class="num" data-dash="val:Q6.f1">—</div><div class="meta">construction question</div></div>
+      </div>
+
+      <!-- charts -->
+      <h2><span class="hash">##</span> <span class="kw">render</span> &mdash; agreement with the experts</h2>
+      <p class="note">bars count sections; a false positive is the model claiming participation where the experts saw none.</p>
+      <div class="cols">
+        <div class="panel">
+          <h3>Q1 <span class="kw">confusion</span></h3><div class="cap">vs gold &mdash; tp / fp / fn</div>
+          <div data-dash="chart:confusion:Q1"></div>
+          <div class="legend">
+            <span><i style="background:var(--tp)"></i>true positive</span>
+            <span><i style="background:var(--fp)"></i>false positive</span>
+            <span><i style="background:var(--fn)"></i>missed</span>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Q6 <span class="kw">confusion</span></h3><div class="cap">vs gold &mdash; tp / fp / fn</div>
+          <div data-dash="chart:confusion:Q6"></div>
+          <div class="legend">
+            <span><i style="background:var(--tp)"></i>true positive</span>
+            <span><i style="background:var(--fp)"></i>false positive</span>
+            <span><i style="background:var(--fn)"></i>missed</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:14px">
+        <h3>share labelled <span class="kw">"yes"</span></h3><div class="cap">gold vs model &mdash; Q1 &amp; Q6</div>
+        <div data-dash="chart:balance"></div>
+        <div class="legend">
+          <span><i style="background:var(--gold)"></i>gold (SME)</span>
+          <span><i style="background:var(--model)"></i>model</span>
+        </div>
+      </div>
+
+      <!-- metric table -->
+      <h2><span class="hash">##</span> <span class="kw">dump</span> &mdash; every question, scored</h2>
+      <p class="note">conditional questions are scored only on gold-positive participation rows, so n is small.</p>
+      <div data-dash="metric-table"></div>
+
+      <!-- predictions -->
+      <h2><span class="hash">##</span> <span class="kw">grep</span> &mdash; read the model's work</h2>
+      <p class="note">filter and search the sections; click a row to inspect text and the model's reasoning beside the gold verdict.</p>
+
+      <div class="query">
+        <span class="ps1"><span class="cmd">filter</span> predictions<span class="caret" aria-hidden="true"></span></span>
+        <div class="controls">
+          <div class="field"><label>type</label><span data-dash="filter:type"></span></div>
+          <div class="field"><label>pred-q1</label><span data-dash="filter:q1"></span></div>
+          <div class="field"><label>vs-gold</label><span data-dash="filter:agree"></span></div>
+          <div class="field" style="flex:1"><label>search</label>
+            <input type="text" data-dash="search" placeholder="grep section title or text…"></div>
+          <div class="count" data-dash="count">—</div>
+        </div>
+      </div>
+
+      <div class="pred-layout">
+        <div class="pred-scroll" data-dash="table"></div>
+        <div class="detail" data-dash="detail"></div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /editor -->
+
+  <!-- statusbar -->
+  <div class="statusbar">
+    <span class="seg green"><span class="ic"></span>eval: passing</span>
+    <span class="seg"><span data-dash="model-name">baseline model</span></span>
+    <span class="seg">Q1&ndash;Q6</span>
+    <span class="seg">n = <span data-dash="val:n">—</span></span>
+    <span class="spacer"></span>
+    <span class="seg">scored vs SME gold</span>
+    <span class="seg">UTF-8 · LF</span>
+  </div>
+
+</div><!-- /window -->
+
+<script src="data.js"></script><script src="core.js"></script><script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Participation Classifier — Design Variations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0e1116;--card:#161b22;--line:#262d36;--ink:#e6edf3;--soft:#9aa7b4;--accent:#6ea8fe}
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;line-height:1.5}
+  .wrap{max-width:1100px;margin:0 auto;padding:56px 24px 80px}
+  .eyebrow{letter-spacing:.16em;text-transform:uppercase;font-size:.76rem;color:var(--accent);font-weight:600}
+  h1{font-size:clamp(2rem,4.5vw,3rem);font-weight:800;letter-spacing:-.02em;margin:.3rem 0 .5rem}
+  .lead{color:var(--soft);max-width:64ch;font-size:1.05rem}
+  .meta{color:var(--soft);font-size:.85rem;margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:36px}
+  a.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:20px 22px;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+  a.card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+  .num{font-variant-numeric:tabular-nums;color:var(--soft);font-size:.8rem;font-weight:600;letter-spacing:.08em}
+  .name{font-size:1.3rem;font-weight:700;margin:4px 0 6px;letter-spacing:-.01em}
+  .desc{color:var(--soft);font-size:.92rem}
+  .tag{display:inline-block;margin-top:12px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+  .swatch{display:flex;gap:6px;margin-top:12px}
+  .swatch i{width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.12)}
+  footer{margin-top:48px;color:var(--soft);font-size:.82rem;border-top:1px solid var(--line);padding-top:16px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){a.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Baseline model · design review</div>
+  <h1>Ten ways to show the same results</h1>
+  <p class="lead">Each variation is a complete, interactive dashboard over identical data — the participation
+    classifier's accuracy versus subject-matter-expert gold on Vol. 95, plus a browser over all 600 labelled
+    sections. Same numbers, ten different design languages. Open each and pick the one you want built out.</p>
+  <p class="meta">All ten share one data + interactivity engine; only the design differs.</p>
+
+  <div class="grid">
+    <a class="card" href="01-editorial.html"><div class="num">01</div><div class="name">Editorial</div><div class="desc">Data-journalism: serif headlines, cream paper, restrained two-color, rules.</div><div class="swatch"><i style="background:#fbfaf6"></i><i style="background:#8a2b24"></i><i style="background:#1b1a17"></i></div><span class="tag">light · serif</span></a>
+    <a class="card" href="02-obsidian.html"><div class="num">02</div><div class="name">Obsidian</div><div class="desc">Dark luxury: near-black, champagne gold, large light-weight numerals, glow.</div><div class="swatch"><i style="background:#0b0b0d"></i><i style="background:#c8a96a"></i><i style="background:#3f6f4e"></i></div><span class="tag">dark · premium</span></a>
+    <a class="card" href="03-swiss.html"><div class="num">03</div><div class="name">Swiss</div><div class="desc">International typographic: strict grid, flush-left, one vivid red, no rounding.</div><div class="swatch"><i style="background:#ffffff"></i><i style="background:#e2231a"></i><i style="background:#111"></i></div><span class="tag">light · grid</span></a>
+    <a class="card" href="04-aurora.html"><div class="num">04</div><div class="name">Aurora</div><div class="desc">Glassmorphism: frosted translucent cards over a soft pastel gradient mesh.</div><div class="swatch"><i style="background:linear-gradient(135deg,#c8b6ff,#a0e7e5,#ffd6a5)"></i><i style="background:#6d5efc"></i><i style="background:#fff"></i></div><span class="tag">light · glass</span></a>
+    <a class="card" href="05-brutalist.html"><div class="num">05</div><div class="name">Brutalist</div><div class="desc">Raw: thick black borders, hard shadows, monospace, acid-lime accent.</div><div class="swatch"><i style="background:#f4f3ee"></i><i style="background:#000"></i><i style="background:#c7f000"></i></div><span class="tag">light · mono</span></a>
+    <a class="card" href="06-terminal.html"><div class="num">06</div><div class="name">Terminal</div><div class="desc">IDE / console: code-editor chrome, monospace, syntax-highlight palette.</div><div class="swatch"><i style="background:#0d1117"></i><i style="background:#3fb950"></i><i style="background:#d2a8ff"></i></div><span class="tag">dark · mono</span></a>
+    <a class="card" href="07-clinical.html"><div class="num">07</div><div class="name">Clinical</div><div class="desc">Scientific report: white grid-paper, navy &amp; teal, tabular, publication-grade.</div><div class="swatch"><i style="background:#fff"></i><i style="background:#15324f"></i><i style="background:#128a8a"></i></div><span class="tag">light · precise</span></a>
+    <a class="card" href="08-minimal.html"><div class="num">08</div><div class="name">Minimal</div><div class="desc">Keynote calm: airy whitespace, ultra-thin headlines, one soft accent.</div><div class="swatch"><i style="background:#fcfcfd"></i><i style="background:#5b6cff"></i><i style="background:#e9e9ef"></i></div><span class="tag">light · airy</span></a>
+    <a class="card" href="09-magazine.html"><div class="num">09</div><div class="name">Magazine</div><div class="desc">Poster spread: oversized condensed display, vivid duotone, asymmetric.</div><div class="swatch"><i style="background:#0b0b0b"></i><i style="background:#ff2d6b"></i><i style="background:#f3eee4"></i></div><span class="tag">bold · duotone</span></a>
+    <a class="card" href="10-neon.html"><div class="num">10</div><div class="name">Neon</div><div class="desc">Cyber HUD: dark grid, glowing cyan &amp; magenta, futuristic display type.</div><div class="swatch"><i style="background:#07070f"></i><i style="background:#00e5ff"></i><i style="background:#ff2bd6"></i></div><span class="tag">dark · neon</span></a>
+  </div>
+
+  <footer>Open any variation, then tell me the number to build out as the final dashboard. All ten are fully interactive: filter, search, and click any section for the model's label, gold label, verbatim span, and justification.</footer>
+</div>
+</body>
+</html>

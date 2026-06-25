@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Participation Classification — Clinical Report</title>
+<meta name="color-scheme" content="light dark">
+<script>
+  /* set theme before first paint to avoid a flash */
+  (function () {
+    try {
+      var s = localStorage.getItem('cv-clinical-theme');
+      var t = s || ((window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root, html[data-theme="light"]{
+    --paper:#ffffff;
+    --panel:#ffffff;
+    --panel-alt:#fbfcfd;
+    --grid:#eef2f5;
+    --grid-strong:#e2e8ec;
+    --ink:#10222f;
+    --soft:#42586a;
+    --faint:#7c8c98;
+    --rule:#d4dde3;
+    --rule-strong:#b6c4cd;
+    --navy:#15324f;
+    --teal:#128a8a;
+    --grey:#9aa9b3;
+    /* chart semantics */
+    --tp:#128a8a;       /* true positive — teal */
+    --fp:#15324f;       /* false positive — navy */
+    --fn:#9aa9b3;       /* missed — grey */
+    --gold:#15324f;     /* SME gold — navy */
+    --model:#128a8a;    /* model — teal */
+    --tint:#f4f8f9;
+    --tint-navy:#eef2f6;
+    /* confusion-matrix cells */
+    --cm-correct-bg:#e6f2f2;
+    --cm-correct-bg-faint:#f1f8f8;
+    --cm-correct-fg:#0d6e6e;
+    --cm-error-bg:#f7e9e3;
+    --cm-error-fg:#a8492f;
+  }
+  html[data-theme="dark"]{
+    --paper:#0b141d;
+    --panel:#0f1c27;
+    --panel-alt:#13212d;
+    --grid:#13212e;
+    --grid-strong:#1a2c3a;
+    --ink:#e8eff4;
+    --soft:#a3b4c0;
+    --faint:#74899a;
+    --rule:#1f3243;
+    --rule-strong:#2d465b;
+    --navy:#cfe0ee;     /* used for headings/strong text → light on dark */
+    --teal:#34c6c6;
+    --grey:#5f7281;
+    --tp:#34c6c6;       /* true positive — teal */
+    --fp:#7aa6e6;       /* false positive — light slate-blue */
+    --fn:#5f7281;       /* missed — grey */
+    --gold:#8fb6e2;     /* SME gold — slate-blue */
+    --model:#34c6c6;    /* model — teal */
+    --tint:#11202c;
+    --tint-navy:#152a3a;
+    /* confusion-matrix cells */
+    --cm-correct-bg:#10302f;
+    --cm-correct-bg-faint:#0e2424;
+    --cm-correct-fg:#4fd2d2;
+    --cm-error-bg:#2e201b;
+    --cm-error-fg:#e49a7f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    color:var(--ink);
+    background-color:var(--paper);
+    /* faint 1px grid-paper texture */
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    background-position:-1px -1px;
+    font-family:'IBM Plex Sans',system-ui,sans-serif;
+    font-size:16px; line-height:1.55;
+    font-variant-numeric:tabular-nums lining-nums;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .35s ease, color .35s ease;
+  }
+  .num,.n,.stat-val,.dash-table td,.detail-order{font-variant-numeric:tabular-nums lining-nums;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px 80px;}
+  .register, .kpis, .kpi, .panel, .table-panel, .detail, .pred-scroll, .controls,
+  .count, select, input[type=text], .theme-toggle, .methods{
+    transition:background-color .35s ease, border-color .35s ease, color .35s ease;
+  }
+
+  /* ---- top register rule: specimen / methods ---- */
+  .register{
+    border-top:3px solid var(--navy);
+    border-bottom:1px solid var(--rule-strong);
+    background:var(--panel);
+    display:flex; flex-wrap:wrap; gap:8px 26px; align-items:center;
+    padding:9px 0 8px;
+    font-family:'IBM Plex Mono',ui-monospace,monospace;
+    font-size:.72rem; letter-spacing:.06em;
+    color:var(--soft);
+  }
+  .register .reg-tag{
+    font-weight:600; color:var(--navy); text-transform:uppercase; letter-spacing:.14em;
+  }
+  .register .reg-item b{color:var(--ink); font-weight:600;}
+  .register .reg-sep{color:var(--rule-strong);}
+  .register .reg-right{margin-left:auto; display:flex; gap:18px; align-items:center; flex-wrap:wrap;}
+
+  /* ---- theme toggle ---- */
+  .theme-toggle{
+    display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+    font-family:'IBM Plex Mono',ui-monospace,monospace;
+    font-size:.68rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--navy); background:var(--panel);
+    border:1px solid var(--rule-strong); border-radius:999px;
+    padding:5px 13px 5px 11px; line-height:1;
+  }
+  .theme-toggle:hover{border-color:var(--teal); color:var(--teal);}
+  .theme-toggle:focus-visible{outline:2px solid var(--teal); outline-offset:2px;}
+  .tt-icon{width:14px; height:14px; flex:0 0 14px; stroke:currentColor; fill:none;}
+  html[data-theme="dark"] .tt-sun{display:none;}
+  html[data-theme="light"] .tt-moon{display:none;}
+
+  /* ---- masthead ---- */
+  .masthead{padding:30px 0 14px; border-bottom:1px solid var(--rule);}
+  .smallcaps{
+    font-family:'IBM Plex Mono',ui-monospace,monospace;
+    font-size:.74rem; font-weight:600;
+    letter-spacing:.2em; text-transform:uppercase; color:var(--teal);
+  }
+  h1{
+    font-family:'IBM Plex Serif',Georgia,serif;
+    font-weight:600; font-size:clamp(1.9rem,4.2vw,2.9rem);
+    line-height:1.08; letter-spacing:-.01em; color:var(--navy);
+    margin:.35rem 0 .5rem; max-width:24ch;
+  }
+  .abstract{
+    font-size:1.04rem; color:var(--soft); max-width:66ch; margin:0;
+  }
+  .abstract b{color:var(--ink); font-weight:600;}
+
+  /* ---- methods byline strip ---- */
+  .methods{
+    margin:22px 0 30px;
+    border:1px solid var(--rule);
+    background:var(--tint);
+    display:grid; grid-template-columns:repeat(4,1fr);
+  }
+  .methods .m{
+    padding:12px 16px; border-right:1px solid var(--rule);
+    font-size:.82rem;
+  }
+  .methods .m:last-child{border-right:0;}
+  .methods .m .lab{
+    font-family:'IBM Plex Mono',monospace; font-size:.66rem;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--faint);
+    display:block; margin-bottom:3px;
+  }
+  .methods .m .val{font-weight:600; color:var(--ink);}
+  .methods .m.toggle{display:flex; align-items:center;}
+  .methods .m.toggle label{
+    display:flex; align-items:center; gap:9px; cursor:pointer;
+    font-size:.82rem; color:var(--soft);
+  }
+  input[type=checkbox][data-dash="scope"]{
+    appearance:none; -webkit-appearance:none;
+    width:17px; height:17px; flex:0 0 17px;
+    border:1.5px solid var(--rule-strong); border-radius:2px; background:var(--panel);
+    display:inline-grid; place-content:center; cursor:pointer;
+    transition:border-color .12s ease, background-color .12s ease;
+  }
+  input[type=checkbox][data-dash="scope"]::before{
+    content:""; width:9px; height:9px; transform:scale(0);
+    background:var(--teal); border-radius:1px; transition:transform .12s ease;
+  }
+  input[type=checkbox][data-dash="scope"]:checked{border-color:var(--teal);}
+  input[type=checkbox][data-dash="scope"]:checked::before{transform:scale(1);}
+  input[type=checkbox][data-dash="scope"]:focus-visible{outline:2px solid var(--teal); outline-offset:2px;}
+
+  /* ---- section headings ---- */
+  .sec-label{
+    display:flex; align-items:baseline; gap:12px;
+    margin:48px 0 4px; padding-bottom:7px;
+    border-bottom:1.5px solid var(--navy);
+  }
+  .sec-label .ord{
+    font-family:'IBM Plex Mono',monospace; font-weight:600;
+    font-size:.72rem; letter-spacing:.12em; color:var(--teal);
+  }
+  .sec-label h2{
+    font-family:'IBM Plex Sans',sans-serif; font-weight:600;
+    font-size:.86rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--navy); margin:0;
+  }
+  .note{
+    color:var(--soft); font-size:.9rem; margin:.5rem 0 1rem; max-width:78ch;
+  }
+  .note .footnote-mark{
+    font-family:'IBM Plex Mono',monospace; color:var(--teal);
+    font-size:.72rem; vertical-align:super; font-weight:600;
+  }
+
+  /* ---- KPI panel (figures / primary results) ---- */
+  .kpis{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border:1px solid var(--rule-strong);
+    background:var(--panel);
+  }
+  .kpi{
+    padding:18px 18px 16px; border-right:1px solid var(--rule);
+    position:relative;
+  }
+  .kpi:last-child{border-right:0;}
+  .kpi .stat-val{
+    font-family:'IBM Plex Serif',Georgia,serif; font-weight:600;
+    font-size:2.5rem; line-height:1; letter-spacing:-.02em; color:var(--navy);
+  }
+  .kpi.accent .stat-val{color:var(--teal);}
+  .kpi .lab{
+    font-family:'IBM Plex Mono',monospace; font-size:.66rem;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--faint);
+    margin-top:10px;
+  }
+  .kpi .sub{font-size:.8rem; color:var(--soft); margin-top:3px;}
+  .kpi .sub b{color:var(--ink); font-weight:600;}
+
+  /* ---- panels / figures ---- */
+  .figs{display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:8px;}
+  .panel{
+    border:1px solid var(--rule-strong); background:var(--panel);
+    padding:16px 18px 14px;
+  }
+  .panel .fig-cap{
+    display:flex; align-items:baseline; gap:9px; margin-bottom:2px;
+  }
+  .panel .fig-no{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; font-weight:600;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--teal);
+  }
+  .panel h3{
+    font-family:'IBM Plex Sans',sans-serif; font-weight:600;
+    font-size:.98rem; color:var(--navy); margin:0;
+  }
+  .panel .cap{color:var(--faint); font-size:.78rem; margin:1px 0 8px;}
+
+  /* ---- charts ---- */
+  .chart{width:100%; height:auto; display:block;}
+  rect.bar{transition:opacity .14s ease;}
+  .panel:hover rect.bar{opacity:.94;}
+  .bar-tp{fill:var(--tp);}
+  .bar-fp{fill:var(--fp);}
+  .bar-fn{fill:var(--fn);}
+  .bar-gold{fill:var(--gold);}
+  .bar-model{fill:var(--model);}
+  text.bar-val{
+    fill:var(--ink); font-family:'IBM Plex Mono',monospace;
+    font-weight:600; font-size:13px;
+  }
+  text.axis{
+    fill:var(--faint); font-family:'IBM Plex Mono',monospace;
+    font-size:10px; letter-spacing:.08em; text-transform:uppercase;
+  }
+  /* subtle baseline under the charts */
+  .chartbox{
+    position:relative; padding-bottom:2px;
+    border-bottom:1.5px solid var(--rule-strong);
+  }
+  .legend{
+    display:flex; gap:16px; flex-wrap:wrap;
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem;
+    letter-spacing:.04em; color:var(--soft); margin:9px 2px 2px;
+  }
+  .legend i{
+    display:inline-block; width:10px; height:10px; border-radius:1px;
+    margin-right:6px; vertical-align:-1px;
+  }
+
+  /* ---- confusion matrices ---- */
+  .cm-legend{
+    display:flex; gap:20px; flex-wrap:wrap; margin:4px 0 16px; align-items:center;
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; letter-spacing:.04em; color:var(--soft);
+  }
+  .cm-legend i{
+    display:inline-block; width:12px; height:12px; border-radius:2px; margin-right:7px; vertical-align:-1px;
+  }
+  .cm-legend .sw-correct{background:var(--cm-correct-bg); border:1px solid var(--cm-correct-fg);}
+  .cm-legend .sw-error{background:var(--cm-error-bg); border:1px solid var(--cm-error-fg);}
+  .cm{
+    border-collapse:collapse; width:100%; margin-top:4px;
+    font-variant-numeric:tabular-nums lining-nums;
+  }
+  .cm th, .cm td{border:1px solid var(--rule); padding:7px 8px; text-align:center;}
+  .cm .cm-corner{border:0; background:transparent;}
+  .cm-h th{
+    font-family:'IBM Plex Mono',monospace; font-size:.6rem; font-weight:600;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--navy); background:var(--panel);
+  }
+  .cm-rh{
+    font-family:'IBM Plex Mono',monospace; font-size:.6rem; font-weight:600;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--navy);
+    background:var(--panel); text-align:right; white-space:nowrap;
+  }
+  .cm-cell b{
+    display:block; font-family:'IBM Plex Serif',Georgia,serif; font-weight:600;
+    font-size:1.5rem; line-height:1; color:var(--ink);
+  }
+  .cm-cell i{
+    display:block; font-style:normal; font-family:'IBM Plex Mono',monospace;
+    font-size:.56rem; letter-spacing:.12em; text-transform:uppercase; margin-top:5px;
+  }
+  .cm-tp{background:var(--cm-correct-bg);} .cm-tp b, .cm-tp i{color:var(--cm-correct-fg);}
+  .cm-tn{background:var(--cm-correct-bg-faint);} .cm-tn i{color:var(--faint);}
+  .cm-fp, .cm-fn{background:var(--cm-error-bg);}
+  .cm-fp b, .cm-fp i, .cm-fn b, .cm-fn i{color:var(--cm-error-fg);}
+  .cm-tot{
+    background:var(--tint); color:var(--soft);
+    font-family:'IBM Plex Mono',monospace; font-size:.82rem; font-weight:500;
+  }
+  .cm-tot.cm-grand{color:var(--navy); font-weight:700;}
+  .cm-sig{background:var(--tint) !important; color:var(--faint) !important;}
+  .cm-margin th, .cm-margin td{border-top:1.5px solid var(--rule-strong);}
+  .cm-cap{
+    font-family:'IBM Plex Mono',monospace; font-size:.7rem; letter-spacing:.03em;
+    color:var(--soft); margin-top:10px; text-align:center;
+  }
+  .cm-cap b{color:var(--navy); font-weight:600;}
+
+  /* ---- tables (tables-first hierarchy) ---- */
+  .dash-table{
+    width:100%; border-collapse:collapse;
+    font-size:.88rem; font-variant-numeric:tabular-nums lining-nums;
+  }
+  .dash-table th{
+    text-align:left; font-family:'IBM Plex Mono',monospace; font-weight:600;
+    color:var(--navy); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase;
+    border-bottom:1.5px solid var(--navy); padding:9px 11px; background:var(--panel);
+  }
+  .dash-table td{
+    padding:8px 11px; border-bottom:1px solid var(--rule); color:var(--ink);
+  }
+  .dash-table tbody tr:last-child td{border-bottom:1px solid var(--rule-strong);}
+  /* metric table: emphasize a tables-first publication look */
+  .metric-tbl, .multilabel-tbl{margin-top:2px;}
+  .metric-tbl td:first-child, .multilabel-tbl td:first-child{font-weight:500; color:var(--navy);}
+  .metric-tbl td:not(:first-child), .multilabel-tbl td:not(:first-child){text-align:right; font-family:'IBM Plex Mono',monospace;}
+  .metric-tbl th:not(:first-child), .multilabel-tbl th:not(:first-child){text-align:right;}
+  .metric-tbl tbody tr:nth-child(even), .multilabel-tbl tbody tr:nth-child(even){background:var(--tint);}
+  .metric-tbl tbody tr:hover, .multilabel-tbl tbody tr:hover{background:var(--tint-navy);}
+  .table-panel{
+    border:1px solid var(--rule-strong); background:var(--panel);
+    padding:4px 16px 8px; margin-top:8px; overflow-x:auto;
+  }
+
+  /* ---- prediction controls ---- */
+  .controls{
+    display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
+    margin:14px 0 10px; padding:14px 16px;
+    border:1px solid var(--rule); background:var(--tint);
+  }
+  .field{display:flex; flex-direction:column; gap:5px;}
+  .field label{
+    font-family:'IBM Plex Mono',monospace; font-size:.64rem;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--faint);
+  }
+  select, input[type=text]{
+    font:inherit; font-size:.88rem; padding:7px 10px;
+    border:1px solid var(--rule-strong); background:var(--panel);
+    border-radius:2px; color:var(--ink); min-width:140px;
+  }
+  input[type=text]{min-width:230px; width:100%;}
+  select:focus-visible, input[type=text]:focus-visible{
+    outline:2px solid var(--teal); outline-offset:1px; border-color:var(--teal);
+  }
+  .count{
+    margin-left:auto; align-self:center;
+    font-family:'IBM Plex Mono',monospace; font-size:.78rem;
+    letter-spacing:.04em; color:var(--navy);
+    border:1px solid var(--rule-strong); background:var(--panel);
+    padding:6px 11px; border-radius:2px;
+  }
+
+  /* ---- predictions layout ---- */
+  .pred-layout{display:grid; grid-template-columns:1.18fr .82fr; gap:22px; align-items:start;}
+  .pred-scroll{
+    max-height:580px; overflow:auto;
+    border:1px solid var(--rule-strong); background:var(--panel);
+  }
+  .pred-tbl th{position:sticky; top:0; z-index:1; box-shadow:0 1px 0 var(--navy);}
+  .pred-tbl td.c-order{color:var(--faint); font-family:'IBM Plex Mono',monospace; font-size:.82rem;}
+  .pred-tbl td.c-type{font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--soft);}
+  .pred-tbl td.c-section{color:var(--ink);}
+  .prow{cursor:pointer; transition:background-color .1s ease;}
+  .prow:hover{background:var(--tint);}
+  .prow:focus-visible{outline:2px solid var(--teal); outline-offset:-2px;}
+  .prow.is-selected{background:var(--tint-navy); box-shadow:inset 3px 0 0 var(--teal);}
+  /* label states */
+  .c-q1, .c-gold{font-family:'IBM Plex Mono',monospace; font-size:.82rem; text-transform:lowercase;}
+  .q1-yes{color:var(--teal); font-weight:600;}
+  .q1-no{color:var(--soft);}
+  .q1-blank{color:var(--faint);}
+  .c-flag{text-align:center; font-weight:700; font-family:'IBM Plex Mono',monospace;}
+  .prow.match .c-flag{color:var(--teal);}
+  .prow.mismatch .c-flag{color:var(--fp);}
+  .prow.mismatch{background:var(--panel-alt);}
+  .prow.mismatch:hover{background:var(--tint);}
+
+  /* ---- detail (specimen record) ---- */
+  .detail{
+    border:1px solid var(--rule-strong); background:var(--panel);
+    padding:18px 20px 20px; position:sticky; top:14px;
+  }
+  .detail-head{
+    display:flex; gap:12px; align-items:baseline;
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--faint);
+    border-bottom:1px solid var(--rule); padding-bottom:8px;
+  }
+  .detail-order{color:var(--teal); font-weight:600;}
+  .detail-type{color:var(--soft);}
+  .detail-title{
+    font-family:'IBM Plex Serif',Georgia,serif; font-weight:600;
+    font-size:1.14rem; line-height:1.2; color:var(--navy);
+    margin:.5rem 0 .65rem;
+  }
+  .detail-text{
+    font-size:.86rem; color:var(--soft); line-height:1.5;
+    max-height:200px; overflow:auto; white-space:pre-wrap;
+    padding:11px 13px; background:var(--tint);
+    border-left:2px solid var(--teal); margin-bottom:14px;
+  }
+  .detail-questions{margin-top:4px;}
+  .qrow{border-top:1px solid var(--rule); padding:10px 0 9px;}
+  .qrow:first-child{border-top:0;}
+  .qrow-head{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:baseline;}
+  .qrow-q{font-weight:600; font-size:.85rem; color:var(--navy);}
+  .qrow-labels{font-family:'IBM Plex Mono',monospace; font-size:.74rem; color:var(--soft);}
+  .qrow-labels b{color:var(--ink); font-weight:600;}
+  .qrow-flag{margin-left:6px; font-weight:700;}
+  .qrow.match .qrow-flag{color:var(--teal);}
+  .qrow.mismatch .qrow-flag{color:var(--fp);}
+  .qrow.mismatch{background:var(--panel-alt); margin:0 -6px; padding-left:6px; padding-right:6px;}
+  .qrow-span{
+    font-size:.8rem; color:var(--ink); margin:7px 0 0; padding-left:11px;
+    border-left:2px solid var(--rule-strong);
+  }
+  .qrow-just{
+    font-size:.79rem; color:var(--soft); font-style:italic; margin-top:5px;
+    padding-left:11px; border-left:2px dotted var(--teal);
+  }
+  .detail-empty{color:var(--faint); font-family:'IBM Plex Mono',monospace; font-size:.82rem;}
+
+  /* ---- footnotes / footer ---- */
+  .footnotes{
+    margin-top:30px; padding-top:14px; border-top:1px solid var(--rule);
+    font-size:.78rem; color:var(--soft);
+  }
+  .footnotes p{margin:.3rem 0; padding-left:1.4em; text-indent:-1.4em;}
+  .footnotes .fn-mark{
+    font-family:'IBM Plex Mono',monospace; color:var(--teal); font-weight:600;
+    margin-right:.5em;
+  }
+  footer{
+    margin-top:24px; padding-top:14px; border-top:3px solid var(--navy);
+    color:var(--faint); font-family:'IBM Plex Mono',monospace;
+    font-size:.72rem; letter-spacing:.05em;
+    display:flex; gap:16px; flex-wrap:wrap; justify-content:space-between;
+  }
+
+  /* ---- responsive ---- */
+  @media (max-width:980px){
+    .methods{grid-template-columns:1fr 1fr;}
+    .methods .m:nth-child(2){border-right:0;}
+    .kpis{grid-template-columns:1fr 1fr;}
+    .kpi:nth-child(2){border-right:0;}
+    .figs, .pred-layout{grid-template-columns:1fr;}
+    .detail{position:static;}
+    .count{margin-left:0;}
+  }
+  @media (max-width:560px){
+    .methods, .kpis{grid-template-columns:1fr;}
+    .methods .m, .kpi{border-right:0; border-bottom:1px solid var(--rule);}
+    .methods .m:last-child, .kpi:last-child{border-bottom:0;}
+    .register{font-size:.68rem;}
+    .register .reg-right{width:100%; margin-left:0;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- top register: specimen / methods -->
+  <div class="register">
+    <span class="reg-tag">Specimen</span>
+    <span class="reg-item">U.S. Statutes at Large &middot; <b data-dash="volume">the volume</b></span>
+    <span class="reg-sep" aria-hidden="true">/</span>
+    <span class="reg-tag">Methods</span>
+    <span class="reg-item">zero-shot coding vs. SME gold</span>
+    <span class="reg-right">
+      <span class="reg-item">classifier: <b data-dash="model-name">Baseline model</b></span>
+      <span class="reg-item">N = <b data-dash="val:n">600</b></span>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle light and dark mode" aria-pressed="false">
+        <svg class="tt-icon tt-sun" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"></circle>
+          <path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.9 1.9M17.1 17.1L19 19M19 5l-1.9 1.9M6.9 17.1L5 19"></path>
+        </svg>
+        <svg class="tt-icon tt-moon" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 1 1 9.5 4a6.3 6.3 0 0 0 10.5 10.5Z"></path>
+        </svg>
+        <span class="tt-label">Light</span>
+      </button>
+    </span>
+  </div>
+
+  <!-- masthead -->
+  <div class="masthead">
+    <div class="smallcaps">Classification performance report</div>
+    <h1>Automated coding of statutory participation against expert gold</h1>
+    <p class="abstract">An automated reading of <b data-dash="volume">the volume</b> answers six coding
+      questions per section and is scored against subject-matter-expert gold. The headline measure is
+      <b>Q1 participation</b> — whether a section calls on parties outside the federal government. Because
+      gold-positive participation is rare (base rate <b data-dash="val:baseRate">&mdash;</b>), precision,
+      recall, F1 and kappa, not raw accuracy, are reported.</p>
+  </div>
+
+  <!-- methods strip -->
+  <div class="methods">
+    <div class="m">
+      <span class="lab">Sections coded</span>
+      <span class="val"><span data-dash="n">600</span></span>
+    </div>
+    <div class="m">
+      <span class="lab">Gold-positive (Q1)</span>
+      <span class="val"><span data-dash="val:goldPos">&mdash;</span></span>
+    </div>
+    <div class="m">
+      <span class="lab">Base rate (Q1)</span>
+      <span class="val"><span data-dash="val:baseRate">&mdash;</span></span>
+    </div>
+    <div class="m toggle">
+      <label><input type="checkbox" data-dash="scope"> Restrict to sections only</label>
+    </div>
+  </div>
+
+  <!-- primary results -->
+  <div class="sec-label">
+    <span class="ord">01</span>
+    <h2>Primary results &mdash; participation</h2>
+  </div>
+  <p class="note">Q1 is the hard, low-prevalence target; Q6 construction is reported alongside for
+    contrast.<span class="footnote-mark">a</span></p>
+  <div class="kpis">
+    <div class="kpi accent">
+      <div class="stat-val" data-dash="val:Q1.f1">&mdash;</div>
+      <div class="lab">Q1 &middot; F1</div>
+      <div class="sub">participation, harmonic mean</div>
+    </div>
+    <div class="kpi">
+      <div class="stat-val" data-dash="val:Q1.precision">&mdash;</div>
+      <div class="lab">Q1 &middot; Precision</div>
+      <div class="sub"><b data-dash="val:Q1.fp">&mdash;</b> false positives</div>
+    </div>
+    <div class="kpi">
+      <div class="stat-val" data-dash="val:Q1.recall">&mdash;</div>
+      <div class="lab">Q1 &middot; Recall</div>
+      <div class="sub"><b data-dash="val:Q1.fn">&mdash;</b> missed</div>
+    </div>
+    <div class="kpi accent">
+      <div class="stat-val" data-dash="val:Q6.f1">&mdash;</div>
+      <div class="lab">Q6 &middot; F1</div>
+      <div class="sub">construction</div>
+    </div>
+  </div>
+
+  <!-- confusion matrices -->
+  <div class="sec-label">
+    <span class="ord">02</span>
+    <h2>Confusion matrices</h2>
+  </div>
+  <p class="note">Each matrix cross-tabulates the model&rsquo;s call against the expert gold for one binary
+    question. The teal diagonal (TP, TN) is agreement; the off-diagonal (FP, FN) is error. Row and column
+    totals give the model&rsquo;s and the experts&rsquo; positive counts.<span class="footnote-mark">b</span></p>
+  <div class="cm-legend">
+    <span><i class="sw-correct"></i>correct &mdash; TP / TN (diagonal)</span>
+    <span><i class="sw-error"></i>error &mdash; FP / FN (off-diagonal)</span>
+  </div>
+  <div class="figs">
+    <div class="panel">
+      <div class="fig-cap"><span class="fig-no">Q1</span><h3>Participation</h3></div>
+      <div class="cap">all coded sections &middot; n = <span data-dash="val:n">600</span></div>
+      <div data-dash="chart:matrix:Q1"></div>
+    </div>
+    <div class="panel">
+      <div class="fig-cap"><span class="fig-no">Q6</span><h3>Physical construction</h3></div>
+      <div class="cap">all coded sections &middot; n = <span data-dash="val:n">600</span></div>
+      <div data-dash="chart:matrix:Q6"></div>
+    </div>
+  </div>
+  <div class="figs" style="margin-top:22px;">
+    <div class="panel">
+      <div class="fig-cap"><span class="fig-no">Q3</span><h3>Before an executive agency</h3></div>
+      <div class="cap">conditional &mdash; scored on gold-positive participation rows only</div>
+      <div data-dash="chart:matrix:Q3"></div>
+    </div>
+    <div class="panel">
+      <div class="fig-cap"><span class="fig-no">Q2</span><h3>Prohibits participation</h3></div>
+      <div class="cap">conditional &mdash; no positive cases occur in this volume</div>
+      <div data-dash="chart:matrix:Q2"></div>
+    </div>
+  </div>
+
+  <!-- full metric table -->
+  <div class="sec-label">
+    <span class="ord">03</span>
+    <h2>Per-question metrics</h2>
+  </div>
+  <p class="note">The four binary questions with their full confusion-derived rates &mdash; counts
+    (TP / FP / FN / TN), precision, recall, F1, false-negative rate, false-positive rate, specificity, kappa
+    and accuracy. Conditional questions (Q3, Q2) are scored only on gold-positive participation rows, so
+    their n is small; the multi-label questions (Q4, Q5) follow below.<span class="footnote-mark">c</span></p>
+  <div class="table-panel" data-dash="metric-table"></div>
+
+  <p class="note" style="margin-top:20px;"><b>Multi-label questions (Q4, Q5).</b> These allow several
+    labels per section, so they are scored on label <em>sets</em> rather than a single Yes/No.
+    <b>Micro-P / R / F1</b> pool every individual label decision across all rows; <b>Mean Jaccard</b> is the
+    average per-row overlap between the model&rsquo;s and the experts&rsquo; label sets; <b>Exact match</b> is
+    the share of sections whose predicted set matches gold exactly.<span class="footnote-mark">d</span></p>
+  <div class="table-panel" data-dash="multilabel-table"></div>
+
+  <!-- predictions -->
+  <div class="sec-label">
+    <span class="ord">04</span>
+    <h2>Specimen records</h2>
+  </div>
+  <p class="note">Filter and search the coded sections; select a record to inspect its text and the model&rsquo;s
+    per-question reasoning beside the experts&rsquo; verdict.</p>
+  <div class="controls">
+    <div class="field"><label>Row type</label><span data-dash="filter:type"></span></div>
+    <div class="field"><label>Predicted Q1</label><span data-dash="filter:q1"></span></div>
+    <div class="field"><label>Vs. gold</label><span data-dash="filter:agree"></span></div>
+    <div class="field" style="flex:1; min-width:230px;"><label>Search</label><input type="text" data-dash="search" placeholder="section title or text"></div>
+    <div class="count" data-dash="count">&mdash;</div>
+  </div>
+  <div class="pred-layout">
+    <div class="pred-scroll" data-dash="table"></div>
+    <div class="detail" data-dash="detail"></div>
+  </div>
+
+  <!-- footnotes -->
+  <div class="footnotes">
+    <p><span class="fn-mark">a</span>Q1 = does the section implicate participation by parties outside the
+      federal government. Gold = subject-matter-expert coding.</p>
+    <p><span class="fn-mark">b</span>Each matrix cross-tabulates model calls against expert gold: rows are
+      the model&rsquo;s Yes/No, columns are the gold Yes/No. The diagonal (TP, TN) is agreement; the
+      off-diagonal (FP, FN) is error. True negatives dominate given the low base rate, which is why accuracy
+      is uninformative and precision/recall are reported beneath each matrix.</p>
+    <p><span class="fn-mark">c</span>Kappa is reported for binary questions; mean Jaccard for multi-label
+      questions (Q4, Q5).</p>
+    <p><span class="fn-mark">d</span>Micro metrics pool TP / FP / FN across every label decision; mean
+      Jaccard = mean(|intersection| / |union|) of the predicted and gold label sets per row; exact match =
+      fraction of rows whose predicted label set equals gold exactly.</p>
+  </div>
+
+  <footer>
+    <span data-dash="model-name">Baseline model</span>
+    <span>automated participation coding &middot; scored against SME gold</span>
+    <span data-dash="volume">Vol. 95</span>
+  </footer>
+</div>
+<script src="data.js"></script><script src="core.js"></script><script src="app.js"></script>
+<script>
+  /* light/dark toggle — independent of the data engine; persists choice */
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeToggle');
+    function sync() {
+      var dark = root.getAttribute('data-theme') === 'dark';
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', String(dark));
+      var lbl = btn.querySelector('.tt-label');
+      if (lbl) lbl.textContent = dark ? 'Dark' : 'Light';
+    }
+    if (btn) {
+      btn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('cv-clinical-theme', next); } catch (e) {}
+        sync();
+      });
+    }
+    sync();
+  })();
+</script>
+</body>
+</html>

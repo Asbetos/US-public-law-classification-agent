@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Participation Classification — Cover Spread</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Narrow:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#0d0d10;       /* near-black ground */
+    --ink:#111114;
+    --mag:#ff2d6b;         /* hot magenta — the vivid duotone hue */
+    --mag-deep:#c4154b;
+    --mag-soft:#ff6e98;
+    --cream:#f6f1ea;       /* light surface for reading blocks */
+    --paper-2:#16161b;
+    --line:#2c2c34;
+    --line-cream:#ddd2c6;
+    --soft:#b8b4bd;
+    --faint:#7d7986;
+    /* chart roles map onto the duotone */
+    --tp:var(--mag);
+    --fp:#f6f1ea;
+    --fn:#6b6772;
+    --gold:#f6f1ea;
+    --model:var(--mag);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--cream);
+    font-family:'Archivo',system-ui,sans-serif; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .disp{font-family:'Anton','Archivo',sans-serif; font-weight:400; text-transform:uppercase;}
+  .cond{font-family:'Archivo Narrow','Archivo',sans-serif;}
+
+  /* ---- bleeding masthead ---- */
+  .mast{
+    border-bottom:6px solid var(--mag);
+    padding:22px clamp(18px,4vw,56px) 0;
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(255,45,107,.16), transparent 55%),
+      var(--paper);
+  }
+  .mast-top{
+    display:flex; gap:16px; align-items:baseline; flex-wrap:wrap;
+    font-family:'Archivo Narrow',sans-serif; font-weight:700;
+    text-transform:uppercase; letter-spacing:.22em; font-size:.72rem;
+    color:var(--mag); padding-bottom:14px; border-bottom:1px solid var(--line);
+  }
+  .mast-top .sep{color:var(--faint);}
+  .mast-top .right{margin-left:auto; color:var(--soft); letter-spacing:.18em;}
+  h1.headline{
+    font-family:'Anton',sans-serif; font-weight:400; text-transform:uppercase;
+    font-size:clamp(2.9rem,11vw,8.5rem); line-height:.86; letter-spacing:-.005em;
+    margin:18px 0 0; color:var(--cream); max-width:16ch;
+  }
+  h1.headline em{font-style:normal; color:var(--mag);}
+  .dek{
+    font-size:clamp(1rem,1.6vw,1.3rem); color:var(--soft);
+    max-width:54ch; margin:20px 0 26px; line-height:1.45;
+  }
+
+  .wrap{padding:0 clamp(18px,4vw,56px) 90px; max-width:1280px; margin:0 auto;}
+
+  /* ---- hero pull-quote stat + byline (asymmetric) ---- */
+  .hero{
+    display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    gap:clamp(20px,4vw,52px); align-items:end;
+    padding:30px 0 0; margin-top:-2px;
+  }
+  .pullquote{
+    background:var(--mag); color:var(--ink);
+    padding:26px 30px 22px; position:relative; overflow:hidden;
+  }
+  .pullquote .lab{
+    font-family:'Archivo Narrow',sans-serif; font-weight:700; text-transform:uppercase;
+    letter-spacing:.2em; font-size:.78rem; color:rgba(13,13,16,.72);
+  }
+  .pullquote .huge{
+    font-family:'Anton',sans-serif; font-size:clamp(5rem,18vw,12rem); line-height:.82;
+    letter-spacing:-.01em; margin:6px 0 2px; color:var(--ink);
+  }
+  .pullquote .sub{font-weight:700; font-size:1rem; max-width:30ch; line-height:1.3;}
+  .pullquote .corner{
+    position:absolute; top:-30px; right:-10px; font-family:'Anton',sans-serif;
+    font-size:9rem; line-height:1; color:rgba(13,13,16,.10); pointer-events:none;
+  }
+  .byline-block{align-self:end;}
+  .byline{
+    border-top:3px solid var(--mag); border-bottom:1px solid var(--line);
+    padding:14px 0; display:grid; grid-template-columns:1fr 1fr; gap:14px 22px;
+  }
+  .byline .item .k{
+    font-family:'Archivo Narrow',sans-serif; font-weight:700; text-transform:uppercase;
+    letter-spacing:.12em; font-size:.68rem; color:var(--faint);
+  }
+  .byline .item .v{font-weight:700; font-size:1.15rem; color:var(--cream);}
+  .byline .item .v b{color:var(--mag);}
+  .scope-row{
+    display:flex; align-items:center; gap:10px; padding-top:16px;
+    font-family:'Archivo Narrow',sans-serif; font-weight:600; text-transform:uppercase;
+    letter-spacing:.1em; font-size:.78rem; color:var(--soft);
+  }
+  .scope-row input[type=checkbox]{
+    appearance:none; -webkit-appearance:none; width:42px; height:22px; border-radius:0;
+    border:2px solid var(--mag); background:transparent; position:relative; cursor:pointer; flex:none;
+    transition:background .18s ease;
+  }
+  .scope-row input[type=checkbox]::after{
+    content:""; position:absolute; top:2px; left:2px; width:14px; height:14px;
+    background:var(--mag); transition:transform .18s ease;
+  }
+  .scope-row input[type=checkbox]:checked{background:rgba(255,45,107,.18);}
+  .scope-row input[type=checkbox]:checked::after{transform:translateX(20px);}
+  .scope-row input[type=checkbox]:focus-visible{outline:3px solid var(--mag-soft); outline-offset:2px;}
+
+  /* ---- section headings as magazine rules ---- */
+  .sec-head{
+    display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap;
+    margin:64px 0 6px; padding-bottom:8px; border-bottom:3px solid var(--mag);
+  }
+  .sec-head .no{
+    font-family:'Anton',sans-serif; color:var(--mag); font-size:1.5rem; line-height:1;
+  }
+  .sec-head h2{
+    font-family:'Anton',sans-serif; font-weight:400; text-transform:uppercase;
+    font-size:clamp(1.5rem,3.4vw,2.5rem); line-height:.95; letter-spacing:.005em;
+    margin:0; color:var(--cream);
+  }
+  .note{color:var(--soft); font-size:.95rem; margin:.5rem 0 1.2rem; max-width:70ch;}
+
+  /* ---- chart panels ---- */
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+  .panel{
+    border:1px solid var(--line); background:var(--paper-2);
+    padding:18px 20px 12px; position:relative;
+  }
+  .panel::before{
+    content:""; position:absolute; top:0; left:0; width:46px; height:4px; background:var(--mag);
+  }
+  .panel h3{
+    font-family:'Archivo Narrow',sans-serif; font-weight:700; text-transform:uppercase;
+    letter-spacing:.08em; font-size:1.05rem; margin:.4rem 0 .1rem; color:var(--cream);
+  }
+  .panel .cap{
+    font-family:'Archivo Narrow',sans-serif; text-transform:uppercase; letter-spacing:.12em;
+    font-size:.72rem; color:var(--faint); margin-bottom:10px;
+  }
+  .chart{width:100%; height:auto;}
+  rect.bar{transition:opacity .18s ease;}
+  .panel:hover rect.bar{opacity:.92;}
+  .bar-tp{fill:var(--tp)} .bar-fp{fill:var(--fp)} .bar-fn{fill:var(--fn)}
+  .bar-gold{fill:var(--gold)} .bar-model{fill:var(--model)}
+  .bar-val{fill:var(--cream); font-family:'Anton',sans-serif; font-size:15px;}
+  .axis{fill:var(--faint); font-family:'Archivo Narrow',sans-serif; font-size:11px; letter-spacing:.08em; text-transform:uppercase;}
+  .legend{
+    display:flex; gap:18px; flex-wrap:wrap; font-family:'Archivo Narrow',sans-serif;
+    text-transform:uppercase; letter-spacing:.08em; font-size:.74rem; color:var(--soft); margin:10px 2px 12px;
+  }
+  .legend i{display:inline-block; width:12px; height:12px; margin-right:7px; vertical-align:-1px; border:1px solid var(--line);}
+
+  /* ---- metric table ---- */
+  .dash-table{width:100%; border-collapse:collapse; font-size:.92rem;}
+  .dash-table th{
+    text-align:left; font-family:'Archivo Narrow',sans-serif; font-weight:700;
+    text-transform:uppercase; letter-spacing:.1em; font-size:.72rem; color:var(--ink);
+    background:var(--mag); padding:9px 12px; border-bottom:3px solid var(--ink);
+  }
+  .dash-table td{padding:9px 12px; border-bottom:1px solid var(--line); color:var(--cream);}
+  .metric-tbl tbody tr{transition:background .15s ease;}
+  .metric-tbl tbody tr:nth-child(even){background:rgba(255,255,255,.02);}
+  .metric-tbl tbody tr:hover{background:rgba(255,45,107,.12);}
+
+  /* ---- prediction controls ---- */
+  .controls{
+    display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; margin:16px 0 14px;
+    padding:16px 18px; background:var(--paper-2); border:1px solid var(--line);
+  }
+  .field{display:flex; flex-direction:column; gap:6px;}
+  .field label{
+    font-family:'Archivo Narrow',sans-serif; font-weight:700; text-transform:uppercase;
+    letter-spacing:.12em; font-size:.7rem; color:var(--faint);
+  }
+  select,input[type=text]{
+    font:inherit; font-size:.92rem; padding:9px 11px; border:1px solid var(--line);
+    background:var(--ink); border-radius:0; color:var(--cream); min-width:150px;
+  }
+  input[type=text]{min-width:240px;}
+  select:focus-visible,input[type=text]:focus-visible{
+    outline:3px solid var(--mag); outline-offset:1px; border-color:var(--mag);
+  }
+  .count{
+    margin-left:auto; align-self:center; font-family:'Anton',sans-serif;
+    font-size:1.3rem; color:var(--mag); letter-spacing:.01em;
+  }
+
+  /* ---- prediction layout (asymmetric) ---- */
+  .pred-layout{display:grid; grid-template-columns:1.25fr .85fr; gap:26px; align-items:start;}
+  .pred-scroll{
+    max-height:580px; overflow:auto; border:1px solid var(--line); background:var(--paper-2);
+  }
+  .pred-tbl{width:100%; border-collapse:collapse; font-size:.88rem;}
+  .pred-tbl th{
+    position:sticky; top:0; z-index:2;
+    background:var(--mag); color:var(--ink);
+    font-family:'Archivo Narrow',sans-serif; font-weight:700; text-transform:uppercase;
+    letter-spacing:.08em; font-size:.68rem; text-align:left; padding:9px 11px;
+    border-bottom:3px solid var(--ink);
+  }
+  .pred-tbl td{padding:8px 11px; border-bottom:1px solid var(--line); color:var(--cream);}
+  tr.prow{cursor:pointer; transition:background .12s ease;}
+  .prow{cursor:pointer;}
+  .prow:hover{background:rgba(255,45,107,.1);}
+  .prow.is-selected{background:rgba(255,45,107,.2); box-shadow:inset 4px 0 0 var(--mag);}
+  .c-order{color:var(--faint); font-family:'Archivo Narrow',sans-serif;}
+  .c-type{font-family:'Archivo Narrow',sans-serif; text-transform:uppercase; letter-spacing:.06em; font-size:.74rem; color:var(--soft);}
+  .c-section{color:var(--cream);}
+  .c-q1,.c-gold{font-weight:600;}
+  .q1-yes{color:var(--mag); font-weight:800;}
+  .q1-no{color:var(--soft);}
+  .q1-blank{color:var(--faint);}
+  .c-flag{text-align:center; font-family:'Anton',sans-serif; font-size:1rem;}
+  .prow.match .c-flag{color:var(--mag);}
+  .prow.mismatch .c-flag{color:var(--cream);}
+  .prow.match{box-shadow:inset 2px 0 0 rgba(255,45,107,.45);}
+  .prow.mismatch{box-shadow:inset 2px 0 0 rgba(246,241,234,.35);}
+
+  /* ---- detail (cream reading card, sticky) ---- */
+  .detail{
+    border:1px solid var(--line-cream); background:var(--cream); color:var(--ink);
+    padding:22px; position:sticky; top:18px;
+    border-top:6px solid var(--mag);
+  }
+  .detail-head{
+    display:flex; gap:14px; flex-wrap:wrap; font-family:'Archivo Narrow',sans-serif;
+    font-weight:700; text-transform:uppercase; letter-spacing:.12em; font-size:.7rem; color:var(--mag-deep);
+  }
+  .detail-order,.detail-type{color:#6b6258;}
+  .detail-title{
+    font-family:'Anton',sans-serif; font-weight:400; text-transform:uppercase;
+    font-size:1.55rem; line-height:.98; margin:.45rem 0 .7rem; color:var(--ink);
+  }
+  .detail-text{
+    font-size:.92rem; color:#2a2620; line-height:1.55; max-height:210px; overflow:auto;
+    padding:13px 15px; background:#fff; border-left:4px solid var(--mag);
+    white-space:pre-wrap; margin-bottom:16px;
+  }
+  .detail-questions{margin-top:4px;}
+  .qrow{border-top:1px solid var(--line-cream); padding:11px 0;}
+  .qrow:first-child{border-top:0;}
+  .qrow-head{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:baseline;}
+  .qrow-q{font-family:'Archivo Narrow',sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ink);}
+  .qrow-labels{font-size:.86rem; color:#5b554c; font-weight:600;}
+  .qrow-flag{font-family:'Anton',sans-serif; font-size:.95rem;}
+  .qrow.match .qrow-flag{color:var(--mag-deep);}
+  .qrow.mismatch .qrow-flag{color:var(--ink);}
+  .qrow.match{box-shadow:inset 3px 0 0 var(--mag);}
+  .qrow.mismatch{box-shadow:inset 3px 0 0 #b6aa9b;}
+  .qrow-span{font-size:.85rem; color:#332f28; margin:7px 0 0; padding-left:12px; border-left:3px solid var(--mag);}
+  .qrow-just{font-size:.86rem; color:#5b554c; font-style:italic; margin-top:6px;}
+  .detail-empty{color:#7a7268; font-family:'Archivo Narrow',sans-serif; text-transform:uppercase; letter-spacing:.1em; font-size:.85rem;}
+
+  footer{
+    margin-top:64px; padding-top:18px; border-top:3px solid var(--mag);
+    font-family:'Archivo Narrow',sans-serif; text-transform:uppercase; letter-spacing:.12em;
+    font-size:.74rem; color:var(--faint);
+  }
+
+  /* ---- responsive ---- */
+  @media (max-width:980px){
+    .hero{grid-template-columns:1fr;}
+    .cols{grid-template-columns:1fr;}
+    .pred-layout{grid-template-columns:1fr;}
+    .detail{position:static;}
+    .byline{grid-template-columns:1fr;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important; scroll-behavior:auto!important;}
+  }
+</style>
+</head>
+<body>
+
+  <header class="mast">
+    <div class="mast-top">
+      <span data-dash="model-name">Baseline model</span>
+      <span class="sep">/</span>
+      <span>Performance Cover Spread</span>
+      <span class="sep">/</span>
+      <span data-dash="volume">the volume</span>
+      <span class="right">Issue No. 95 · 97th Congress</span>
+    </div>
+    <h1 class="headline">Who the law<br>lets <em>in.</em></h1>
+    <p class="dek">An automated reading of the statutes, judged line by line against
+      subject-matter-expert coding. The headline question is participation — when a law
+      reaches beyond the federal government before a decision is made.</p>
+  </header>
+
+  <div class="wrap">
+
+    <!-- HERO: giant pull-quote stat + byline -->
+    <section class="hero">
+      <div class="pullquote">
+        <span class="corner">F1</span>
+        <div class="lab">Q1 Participation · F1 score</div>
+        <div class="huge" data-dash="val:Q1.f1">—</div>
+        <div class="sub">The hard, headline question — and the number the whole model lives or dies by.</div>
+      </div>
+      <div class="byline-block">
+        <div class="byline">
+          <div class="item"><div class="k">Sections read</div><div class="v"><b data-dash="n">600</b></div></div>
+          <div class="item"><div class="k">Sample size</div><div class="v"><b data-dash="val:n">—</b></div></div>
+          <div class="item"><div class="k">Gold-positive (Q1)</div><div class="v"><b data-dash="val:goldPos">—</b></div></div>
+          <div class="item"><div class="k">Base rate</div><div class="v"><b data-dash="val:baseRate">—</b></div></div>
+          <div class="item"><div class="k">Q1 precision</div><div class="v"><b data-dash="val:Q1.precision">—</b></div></div>
+          <div class="item"><div class="k">Q1 recall</div><div class="v"><b data-dash="val:Q1.recall">—</b></div></div>
+          <div class="item"><div class="k">False positives</div><div class="v"><b data-dash="val:Q1.fp">—</b></div></div>
+          <div class="item"><div class="k">Missed (FN)</div><div class="v"><b data-dash="val:Q1.fn">—</b></div></div>
+          <div class="item"><div class="k">Q6 construction · F1</div><div class="v"><b data-dash="val:Q6.f1">—</b></div></div>
+        </div>
+        <label class="scope-row">
+          <input type="checkbox" data-dash="scope">
+          Score sections only
+        </label>
+      </div>
+    </section>
+
+    <!-- CHARTS -->
+    <div class="sec-head">
+      <span class="no">01</span>
+      <h2>Model versus the experts</h2>
+    </div>
+    <p class="note">Bars count sections. A false positive is the model claiming participation
+      where the experts saw none; a miss is participation the model failed to flag.</p>
+    <div class="cols">
+      <div class="panel">
+        <h3>Q1 — Participation</h3><div class="cap">confusion vs gold</div>
+        <div data-dash="chart:confusion:Q1"></div>
+        <div class="legend">
+          <span><i style="background:var(--tp)"></i>true positive</span>
+          <span><i style="background:var(--fp)"></i>false positive</span>
+          <span><i style="background:var(--fn)"></i>missed</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Q6 — Construction</h3><div class="cap">confusion vs gold</div>
+        <div data-dash="chart:confusion:Q6"></div>
+        <div class="legend">
+          <span><i style="background:var(--tp)"></i>true positive</span>
+          <span><i style="background:var(--fp)"></i>false positive</span>
+          <span><i style="background:var(--fn)"></i>missed</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <span class="no">02</span>
+      <h2>Share labelled "Yes"</h2>
+    </div>
+    <p class="note">How often each side says yes — gold (the experts) against the model — for the
+      participation and construction questions.</p>
+    <div class="cols">
+      <div class="panel">
+        <h3>Balance of labels</h3><div class="cap">gold vs model · Q1 &amp; Q6</div>
+        <div data-dash="chart:balance"></div>
+        <div class="legend">
+          <span><i style="background:var(--gold)"></i>gold (SME)</span>
+          <span><i style="background:var(--model)"></i>model</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Every question, scored</h3><div class="cap">conditional questions use a smaller n</div>
+        <div data-dash="metric-table"></div>
+      </div>
+    </div>
+
+    <!-- PREDICTIONS -->
+    <div class="sec-head">
+      <span class="no">03</span>
+      <h2>Read the model's work</h2>
+    </div>
+    <p class="note">Filter and search all sections, then select a row to see the full text beside the
+      model's reasoning and the experts' verdict on every question.</p>
+    <div class="controls">
+      <div class="field"><label>Row type</label><span data-dash="filter:type"></span></div>
+      <div class="field"><label>Predicted Q1</label><span data-dash="filter:q1"></span></div>
+      <div class="field"><label>Vs gold</label><span data-dash="filter:agree"></span></div>
+      <div class="field" style="flex:1"><label>Search</label><input type="text" data-dash="search" placeholder="section title or text…"></div>
+      <div class="count" data-dash="count">—</div>
+    </div>
+    <div class="pred-layout">
+      <div class="pred-scroll" data-dash="table"></div>
+      <div class="detail" data-dash="detail"></div>
+    </div>
+
+    <footer>
+      Baseline model · automated participation coding · scored against SME gold · U.S. Statutes at Large, Vol. 95.
+    </footer>
+
+  </div>
+
+<script src="data.js"></script><script src="core.js"></script><script src="app.js"></script>
+</body>
+</html>

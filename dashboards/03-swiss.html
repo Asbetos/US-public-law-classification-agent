@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Participation Classification — Swiss Grid Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ffffff;
+    --ink:#0a0a0a;
+    --soft:#3a3a3a;
+    --faint:#6e6e6e;
+    --rule:#000000;
+    --hair:#d4d4d4;
+    --accent:#e2231a;
+    --tp:#0a0a0a;     /* true positive  — black */
+    --fp:#e2231a;     /* false positive — red accent */
+    --fn:#9a9a9a;     /* missed         — grey */
+    --gold:#0a0a0a;   /* gold (SME)     — black */
+    --model:#e2231a;  /* model          — red */
+    --sel:#fdeceb;
+    --hover:#f5f5f5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:'Inter','Helvetica Neue',Helvetica,Arial,sans-serif;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    font-feature-settings:"tnum" 1, "cv05" 1;
+  }
+  a{color:var(--accent)}
+
+  /* ---- frame / grid scaffold ---- */
+  .wrap{
+    max-width:1200px; margin:0 auto;
+    border-left:1px solid var(--rule); border-right:1px solid var(--rule);
+  }
+  .pad{padding:0 32px;}
+  .sec{border-bottom:1px solid var(--rule);}
+  .num{
+    font-size:.72rem; font-weight:700; letter-spacing:.04em;
+    color:var(--accent); margin:0; padding:0;
+  }
+
+  /* ---- masthead ---- */
+  .masthead{padding:34px 32px 30px; border-bottom:3px solid var(--rule);}
+  .topline{
+    display:flex; justify-content:space-between; align-items:baseline;
+    flex-wrap:wrap; gap:10px 24px;
+    font-size:.72rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--ink);
+    padding-bottom:14px; margin-bottom:26px;
+    border-bottom:1px solid var(--hair);
+  }
+  .topline .ac{color:var(--accent)}
+  h1{
+    font-weight:800; font-size:clamp(2.4rem,6.2vw,5.4rem);
+    line-height:.96; letter-spacing:-.035em;
+    margin:0 0 18px; max-width:16ch; text-wrap:balance;
+  }
+  h1 .em{color:var(--accent);}
+  .dek{
+    font-size:1.05rem; line-height:1.5; color:var(--soft);
+    max-width:56ch; margin:0;
+    font-weight:400;
+  }
+
+  /* ---- byline strip ---- */
+  .byline{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    font-size:.74rem; letter-spacing:.02em; color:var(--soft);
+  }
+  .byline > div{
+    padding:14px 18px; border-right:1px solid var(--hair);
+    display:flex; flex-direction:column; gap:3px; justify-content:center;
+  }
+  .byline > div:last-child{border-right:0;}
+  .byline b{font-weight:700; color:var(--ink); font-size:.92rem;}
+  .byline .lab{font-size:.64rem; letter-spacing:.12em; text-transform:uppercase; color:var(--faint);}
+  .scope-toggle{flex-direction:row!important; align-items:center; gap:8px; cursor:pointer;}
+  .scope-toggle input{
+    width:15px; height:15px; margin:0; accent-color:var(--accent);
+    border:1px solid var(--rule); border-radius:0;
+  }
+  .scope-toggle span{font-size:.74rem;}
+
+  /* ---- section heading ---- */
+  .head{
+    display:flex; align-items:baseline; gap:14px;
+    padding:24px 32px 4px;
+  }
+  .head h2{
+    font-weight:700; font-size:1.5rem; letter-spacing:-.02em;
+    margin:0; line-height:1.05;
+  }
+  .note{
+    color:var(--faint); font-size:.85rem; margin:2px 0 0;
+    padding:0 32px 22px; max-width:80ch;
+  }
+
+  /* ---- KPI grid (lede) ---- */
+  .kpis{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border-top:1px solid var(--rule);
+  }
+  .kpi{
+    padding:26px 22px 22px; border-right:1px solid var(--hair);
+    display:flex; flex-direction:column;
+  }
+  .kpi:last-child{border-right:0;}
+  .kpi .idx{font-size:.66rem; font-weight:700; letter-spacing:.1em; color:var(--accent); margin-bottom:14px;}
+  .kpi .n{
+    font-weight:800; font-size:clamp(2.6rem,4.4vw,3.6rem);
+    line-height:.9; letter-spacing:-.03em; font-variant-numeric:tabular-nums;
+  }
+  .kpi .l{font-size:.74rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; margin-top:14px;}
+  .kpi .s{font-size:.78rem; color:var(--faint); margin-top:3px;}
+  .kpi .s b{color:var(--ink); font-weight:600;}
+
+  /* ---- two-column charts ---- */
+  .cols{
+    display:grid; grid-template-columns:1fr 1fr;
+    border-top:1px solid var(--rule);
+  }
+  .panel{padding:22px 24px 20px; border-right:1px solid var(--hair);}
+  .panel:last-child{border-right:0;}
+  .panel h3{
+    margin:0; font-weight:700; font-size:.92rem;
+    letter-spacing:-.01em;
+  }
+  .panel .cap{
+    color:var(--faint); font-size:.68rem; letter-spacing:.1em;
+    text-transform:uppercase; margin:3px 0 16px;
+  }
+
+  /* ---- charts (SVG) ---- */
+  .chart{width:100%; height:auto; display:block;}
+  rect.bar{shape-rendering:crispEdges;}
+  .bar-tp{fill:var(--tp)}
+  .bar-fp{fill:var(--fp)}
+  .bar-fn{fill:var(--fn)}
+  .bar-gold{fill:var(--gold)}
+  .bar-model{fill:var(--model)}
+  text.bar-val{
+    fill:var(--ink); font-family:'Inter',sans-serif;
+    font-weight:700; font-size:13px; font-variant-numeric:tabular-nums;
+  }
+  text.axis{
+    fill:var(--faint); font-family:'Inter',sans-serif;
+    font-size:10px; letter-spacing:.1em; text-transform:uppercase; font-weight:600;
+  }
+  .legend{
+    display:flex; gap:18px; flex-wrap:wrap;
+    font-size:.72rem; color:var(--soft); margin:14px 0 2px;
+    padding-top:12px; border-top:1px solid var(--hair);
+  }
+  .legend i{
+    display:inline-block; width:11px; height:11px;
+    margin-right:7px; vertical-align:-1px;
+  }
+
+  /* ---- tables (shared engine classes) ---- */
+  .dash-table{
+    width:100%; border-collapse:collapse;
+    font-size:.84rem; font-variant-numeric:tabular-nums;
+  }
+  .dash-table th{
+    text-align:left; font-weight:700; color:var(--ink);
+    font-size:.64rem; letter-spacing:.1em; text-transform:uppercase;
+    border-bottom:2px solid var(--rule); padding:9px 12px; white-space:nowrap;
+    background:var(--paper);
+  }
+  .dash-table td{
+    padding:8px 12px; border-bottom:1px solid var(--hair);
+  }
+  .metric-tbl{margin:0;}
+  .metric-tbl .panel{padding:0;}
+  .metric-section{padding:0 0 4px;}
+  .metric-tbl tbody tr:hover{background:var(--hover);}
+
+  /* ---- predictions controls ---- */
+  .controls{
+    display:flex; gap:0; flex-wrap:wrap; align-items:stretch;
+    border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);
+  }
+  .field{
+    display:flex; flex-direction:column; gap:5px; justify-content:center;
+    padding:14px 18px; border-right:1px solid var(--hair); flex:0 0 auto;
+  }
+  .field.grow{flex:1 1 220px;}
+  .field label{
+    font-size:.62rem; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--faint); font-weight:600;
+  }
+  select,input[type=text]{
+    font:inherit; font-size:.86rem; padding:7px 9px;
+    border:1px solid var(--rule); background:var(--paper);
+    border-radius:0; color:var(--ink); min-width:150px;
+    appearance:none;
+  }
+  select{
+    background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);
+    background-position:calc(100% - 14px) 13px,calc(100% - 9px) 13px;
+    background-size:5px 5px,5px 5px; background-repeat:no-repeat;
+    padding-right:28px;
+  }
+  input[type=text]{min-width:100%;}
+  .count{
+    margin-left:auto; align-self:center; padding:14px 22px;
+    font-size:.76rem; font-weight:700; letter-spacing:.04em;
+    color:var(--accent); font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+
+  /* ---- predictions layout ---- */
+  .pred-layout{
+    display:grid; grid-template-columns:1.2fr .8fr;
+  }
+  .pred-scroll{
+    max-height:600px; overflow:auto;
+    border-right:1px solid var(--rule);
+  }
+  .pred-tbl{font-size:.82rem;}
+  .pred-tbl th{
+    position:sticky; top:0; z-index:2;
+    border-bottom:2px solid var(--rule);
+    box-shadow:0 1px 0 var(--rule);
+  }
+  .pred-tbl .c-order{color:var(--faint); font-variant-numeric:tabular-nums;}
+  .pred-tbl .c-type{
+    font-size:.62rem; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--faint); font-weight:600;
+  }
+  .pred-tbl .c-section{font-weight:500;}
+  .pred-tbl .c-q1,.pred-tbl .c-gold{
+    font-weight:600; text-align:center; white-space:nowrap;
+  }
+  .q1-yes{color:var(--accent); font-weight:700;}
+  .q1-no{color:var(--soft);}
+  .q1-blank{color:var(--hair);}
+  .c-flag{text-align:center; font-weight:700;}
+  tr.prow{cursor:pointer;}
+  tr.prow:hover{background:var(--hover);}
+  tr.prow.match .c-flag{color:var(--tp);}
+  tr.prow.mismatch .c-flag{color:var(--accent);}
+  tr.prow.is-selected{
+    background:var(--sel);
+    box-shadow:inset 4px 0 0 var(--accent);
+  }
+  tr.prow.is-selected .c-section{font-weight:700;}
+
+  /* ---- detail panel ---- */
+  .detail{padding:22px 24px 26px;}
+  .detail-head{
+    display:flex; gap:14px; flex-wrap:wrap; align-items:baseline;
+    font-size:.66rem; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--faint); font-weight:600;
+    padding-bottom:10px; border-bottom:1px solid var(--hair);
+  }
+  .detail-order{color:var(--accent); font-weight:700;}
+  .detail-type{}
+  .detail-title{
+    font-weight:700; font-size:1.18rem; letter-spacing:-.02em;
+    line-height:1.15; margin:14px 0 12px;
+  }
+  .detail-text{
+    font-size:.86rem; line-height:1.55; color:var(--soft);
+    max-height:210px; overflow:auto;
+    padding:14px 16px; background:var(--hover);
+    border-left:3px solid var(--accent);
+    white-space:pre-wrap; margin-bottom:18px;
+  }
+  .detail-questions{margin:0;}
+  .qrow{border-top:1px solid var(--hair); padding:12px 0;}
+  .qrow:first-child{border-top:2px solid var(--rule);}
+  .qrow-head{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:baseline;}
+  .qrow-q{font-weight:700; font-size:.84rem; letter-spacing:-.01em;}
+  .qrow-labels{
+    font-size:.76rem; color:var(--soft);
+    font-variant-numeric:tabular-nums;
+  }
+  .qrow-flag{font-weight:700;}
+  .qrow.match .qrow-flag{color:var(--tp);}
+  .qrow.mismatch .qrow-flag{color:var(--accent);}
+  .qrow.mismatch{background:var(--sel);}
+  .qrow.mismatch .qrow-q{padding-left:8px; box-shadow:inset 3px 0 0 var(--accent);}
+  .qrow-span{
+    font-size:.8rem; color:var(--ink); margin:8px 0 0;
+    padding-left:12px; border-left:2px solid var(--rule);
+  }
+  .qrow-just{
+    font-size:.8rem; color:var(--faint); font-style:italic; margin-top:6px;
+  }
+  .detail-empty{
+    color:var(--faint); font-size:.88rem; padding:30px 4px;
+  }
+
+  /* ---- footer ---- */
+  footer{
+    padding:22px 32px 30px;
+    font-size:.72rem; letter-spacing:.04em; color:var(--faint);
+    display:flex; justify-content:space-between; gap:18px; flex-wrap:wrap;
+  }
+  footer .ac{color:var(--accent); font-weight:700;}
+
+  /* ---- focus / accessibility ---- */
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  tr.prow:focus-visible,
+  label:focus-within{
+    outline:3px solid var(--accent); outline-offset:2px;
+  }
+  select:focus-visible,input:focus-visible{outline-offset:0;}
+
+  /* ---- responsive ---- */
+  @media (max-width:980px){
+    .byline{grid-template-columns:1fr 1fr;}
+    .byline > div:nth-child(2n){border-right:0;}
+    .kpis{grid-template-columns:1fr 1fr;}
+    .kpi:nth-child(2n){border-right:0;}
+    .cols{grid-template-columns:1fr;}
+    .panel{border-right:0; border-bottom:1px solid var(--hair);}
+    .panel:last-child{border-bottom:0;}
+    .pred-layout{grid-template-columns:1fr;}
+    .pred-scroll{border-right:0; border-bottom:1px solid var(--rule); max-height:460px;}
+    .field.grow{flex-basis:100%;}
+    .count{margin-left:0; flex-basis:100%;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important; animation:none!important; scroll-behavior:auto!important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== MASTHEAD ===== -->
+  <header class="masthead">
+    <div class="topline">
+      <span><span class="ac">/ 00</span> &nbsp; <span data-dash="model-name">Baseline model</span> &mdash; performance review</span>
+      <span><span data-dash="volume">the volume</span></span>
+    </div>
+    <h1>Where the statutes <span class="em">invite the public in</span></h1>
+    <p class="dek">An automated reading of <b data-dash="n">600</b> sections, scored against subject-matter-expert coding. The headline question is participation &mdash; when a law calls on people outside the federal government before a decision is made.</p>
+  </header>
+
+  <!-- ===== BYLINE STRIP ===== -->
+  <section class="sec byline">
+    <div>
+      <span class="lab">Sections</span>
+      <b data-dash="val:n">600</b>
+    </div>
+    <div>
+      <span class="lab">Gold-positive (Q1)</span>
+      <b data-dash="val:goldPos">&mdash;</b>
+    </div>
+    <div>
+      <span class="lab">Base rate</span>
+      <b data-dash="val:baseRate">&mdash;</b>
+    </div>
+    <div>
+      <label class="scope-toggle">
+        <input type="checkbox" data-dash="scope">
+        <span>Sections only</span>
+      </label>
+    </div>
+  </section>
+
+  <!-- ===== 01 — KPIs ===== -->
+  <section class="sec">
+    <div class="head">
+      <span class="num">01</span>
+      <h2>Headline scores</h2>
+    </div>
+    <p class="note">Because participation is rare, accuracy is uninformative &mdash; precision, recall and F1 carry the story. A false positive is the model claiming participation where the experts saw none.</p>
+    <div class="kpis">
+      <div class="kpi">
+        <span class="idx">Q1 / F1</span>
+        <span class="n" data-dash="val:Q1.f1">&mdash;</span>
+        <span class="l">Participation</span>
+        <span class="s">harmonic mean</span>
+      </div>
+      <div class="kpi">
+        <span class="idx">Q1 / PRECISION</span>
+        <span class="n" data-dash="val:Q1.precision">&mdash;</span>
+        <span class="l">Precision</span>
+        <span class="s"><b data-dash="val:Q1.fp">&mdash;</b> false positives</span>
+      </div>
+      <div class="kpi">
+        <span class="idx">Q1 / RECALL</span>
+        <span class="n" data-dash="val:Q1.recall">&mdash;</span>
+        <span class="l">Recall</span>
+        <span class="s"><b data-dash="val:Q1.fn">&mdash;</b> missed</span>
+      </div>
+      <div class="kpi">
+        <span class="idx">Q6 / F1</span>
+        <span class="n" data-dash="val:Q6.f1">&mdash;</span>
+        <span class="l">Construction</span>
+        <span class="s">comparison question</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 02 — CHARTS ===== -->
+  <section class="sec">
+    <div class="head">
+      <span class="num">02</span>
+      <h2>Agreement with the experts</h2>
+    </div>
+    <p class="note">Confusion bars count sections; balance compares the share each labels &ldquo;Yes&rdquo;. The red bar marks false positives &mdash; the model&rsquo;s over-claims.</p>
+    <div class="cols">
+      <div class="panel">
+        <h3>Q1 &mdash; Participation</h3>
+        <div class="cap">Confusion vs gold</div>
+        <div data-dash="chart:confusion:Q1"></div>
+        <div class="legend">
+          <span><i style="background:var(--tp)"></i>true positive</span>
+          <span><i style="background:var(--fp)"></i>false positive</span>
+          <span><i style="background:var(--fn)"></i>missed</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Q6 &mdash; Construction</h3>
+        <div class="cap">Confusion vs gold</div>
+        <div data-dash="chart:confusion:Q6"></div>
+        <div class="legend">
+          <span><i style="background:var(--tp)"></i>true positive</span>
+          <span><i style="background:var(--fp)"></i>false positive</span>
+          <span><i style="background:var(--fn)"></i>missed</span>
+        </div>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="panel" style="grid-column:1 / -1; border-right:0;">
+        <h3>Share labelled &ldquo;Yes&rdquo;</h3>
+        <div class="cap">Gold (SME) vs model &mdash; Q1 &amp; Q6</div>
+        <div data-dash="chart:balance"></div>
+        <div class="legend">
+          <span><i style="background:var(--gold)"></i>gold (SME)</span>
+          <span><i style="background:var(--model)"></i>model</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 03 — METRIC TABLE ===== -->
+  <section class="sec">
+    <div class="head">
+      <span class="num">03</span>
+      <h2>Every question, scored</h2>
+    </div>
+    <p class="note">Conditional questions are scored only on the gold-positive participation rows, so their n is small.</p>
+    <div class="pad" style="padding-bottom:24px;">
+      <div class="metric-tbl" data-dash="metric-table"></div>
+    </div>
+  </section>
+
+  <!-- ===== 04 — PREDICTIONS ===== -->
+  <section class="sec">
+    <div class="head">
+      <span class="num">04</span>
+      <h2>Read the model&rsquo;s work</h2>
+    </div>
+    <p class="note">Filter and search the sections; select a row to see the text alongside the model&rsquo;s reasoning and the experts&rsquo; verdict for every question.</p>
+    <div class="controls">
+      <div class="field"><label>Row type</label><span data-dash="filter:type"></span></div>
+      <div class="field"><label>Predicted Q1</label><span data-dash="filter:q1"></span></div>
+      <div class="field"><label>Vs gold</label><span data-dash="filter:agree"></span></div>
+      <div class="field grow"><label>Search</label><input type="text" data-dash="search" placeholder="section title or text..."></div>
+      <div class="count" data-dash="count">&mdash;</div>
+    </div>
+    <div class="pred-layout">
+      <div class="pred-scroll" data-dash="table"></div>
+      <div class="detail" data-dash="detail"></div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <span><span class="ac">/ END</span> &nbsp; <span data-dash="model-name">Baseline model</span> &mdash; automated participation coding, scored against SME gold.</span>
+    <span><span data-dash="volume">the volume</span></span>
+  </footer>
+
+</div>
+<script src="data.js"></script><script src="core.js"></script><script src="app.js"></script>
+</body>
+</html>

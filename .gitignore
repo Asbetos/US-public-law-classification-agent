@@ -1,0 +1,28 @@
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local secrets / tokens (never commit credentials)
+.env
+.env.*
+*.token
+*.key
+secrets.*
+
+# Playwright browser binaries (installed via `playwright install`)
+.cache/ms-playwright/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+
+# NOTE: data/inputs/outputs/logs/model-comparison results ARE tracked on purpose —
+# they are part of the experiment record and the labelling dataset.
